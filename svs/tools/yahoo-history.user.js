@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SvS Yahoo History Exporter
 // @namespace    https://schultzwithac.com/svs/
-// @version      0.3.0
+// @version      0.4.0
 // @description  Export one authenticated Yahoo league season as a local JSON file.
 // @match        https://football.fantasysports.yahoo.com/*
 // @grant        none
@@ -14,7 +14,7 @@ const origin=location.origin;
 const match=location.pathname.match(/^\/(?:([0-9]{4})\/)?f1\/(\d+)(?:\/|$)/);
 if(!match)return;
 const button=document.createElement('button');
-button.id='svs-export-history';button.textContent='SvS • Export season';
+button.id='svs-export-history';button.textContent='SvS • Export season (0.4.0)';
 Object.assign(button.style,{position:'fixed',bottom:'18px',right:'18px',zIndex:'2147483647',padding:'12px 16px',background:'#f6c75b',color:'#111b26',border:'1px solid #927121',borderRadius:'8px',font:'bold 14px system-ui',cursor:'pointer',boxShadow:'0 3px 16px #0006'});
 document.body.append(button);
 const redact=s=>s.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email redacted]');
@@ -30,7 +30,8 @@ function snapshot(doc,url){
  const walk=n=>{if(n.nodeType===3){lines.push(n.nodeValue);return}if(n.nodeType!==1)return;const block=/^(DIV|P|LI|TR|TD|TH|H[1-6]|SECTION|ARTICLE|BR|DT|DD)$/.test(n.tagName);if(block)lines.push('\n');for(const c of n.childNodes)walk(c);if(block)lines.push('\n')};
  walk(root);
  const content=redact(lines.join('').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n'));
- return {title:doc.title,text:content,tables,links};
+ const tableLinks=Array.from(root.querySelectorAll('table')).map(t=>Array.from(t.rows).map(r=>Array.from(r.cells).map(c=>Array.from(c.querySelectorAll('a[href]')).flatMap(a=>{try{const u=new URL(a.getAttribute('href'),url);return u.origin===origin?[{text:clean(a.textContent),path:u.pathname}]:[]}catch{return []}}))));
+ return {title:doc.title,text:content,tables,links,tableLinks};
 }
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function save(data){
@@ -78,14 +79,54 @@ button.addEventListener('click',async()=>{
   const standings=await get('standings',base+'?lhst=stand');
   if(!standings)throw new Error('Could not load standings');
   data.pages.push(standings);
-  const standingTable=standings.tables.find(t=>t[0]?.includes('W-L-T')&&t[0]?.includes('PF'));
-  if(!standingTable)throw new Error('Could not find standings table');
-  const cleanName=x=>x.replace(/[\uE000-\uF8FF]/g,'').trim();
-  const ids=new Map();
-  for(const r of standingTable.slice(1)){const n=cleanName(r[1]||'');const l=standings.links.find(l=>cleanName(l.text)===n&&teamId(l.path)!==null);if(l)ids.set(teamId(l.path),n)}
-  if(ids.size!==standingTable.length-1||ids.size<2)throw new Error('Could not identify all teams: '+ids.size+' of '+(standingTable.length-1));
-  data.teams=Array.from(ids,([id,name])=>({id,name}));
-  for(const [kind,suffix] of [['managers','/teams'],['recordbook','/recordbook'],['rosters','/starters'],['settings','/settings'],['draft','/draftresults']]){
+  const managers=await get('managers',base+'/teams');
+  if(managers)data.pages.push(managers);
+  const cleanName=x=>String(x??'').normalize('NFKC').replace(/[\uE000-\uF8FF\u200B-\u200D\uFEFF\uFE0E\uFE0F]/g,'').replace(/\s+/g,' ').trim();
+  const norm=x=>cleanName(x).toLowerCase();
+  const scopedId=path=>{const p=String(path).replace(/\/$/,'');const prefix=new URL(base).pathname+'/';if(!p.startsWith(prefix))return null;const tail=p.slice(prefix.length);return /^\d+$/.test(tail)?Number(tail):null};
+  function discover(page,kind){
+   if(!page)return null;
+   for(let ti=0;ti<page.tables.length;ti++){
+    const t=page.tables[ti];
+    for(let hi=0;hi<Math.min(t.length,4);hi++){
+     const h=t[hi].map(norm);
+     const col=h.findIndex(x=>x==='team'||x==='team name');
+     const recordCol=h.findIndex(x=>/^(w\s*[-–]\s*l(?:\s*[-–]\s*t)?|record)$/.test(x));
+     const managerCol=h.findIndex(x=>x==='manager'||x==='manager name');
+     if(col<0||(kind==='standings'?recordCol<0:managerCol<0))continue;
+     const candidates=t.slice(hi+1).map((r,k)=>({r,k:k+hi+1})).filter(({r})=>cleanName(r[col])&&(kind==='standings'?/\d+\s*[-–]\s*\d+/.test(r[recordCol]||''):cleanName(r[managerCol])));
+     const found=[],unmatched=[];
+     for(const {r,k} of candidates){
+      const n=cleanName(r[col]);
+      const local=(page.tableLinks?.[ti]?.[k]?.[col]||[]).map(l=>scopedId(l.path)).filter(x=>x!==null);
+      const global=page.links.filter(l=>norm(l.text)===norm(n)).map(l=>scopedId(l.path)).filter(x=>x!==null);
+      const possible=[...new Set(local.length?local:global)];
+      if(possible.length===1)found.push({id:possible[0],name:n,manager:managerCol>=0?cleanName(r[managerCol]):null});
+      else unmatched.push({name:n,possible});
+     }
+     return {kind,expected:candidates.length,found,unmatched};
+    }
+   }
+   return null;
+  }
+  const st=discover(standings,'standings'),mt=discover(managers,'managers');
+  data.discovery={standings:st,managers:mt};
+  const ids=new Map(),aliases=new Map(),managerNames=new Map();
+  for(const source of [st,mt])for(const t of source?.found||[]){
+   if(!ids.has(t.id))ids.set(t.id,t.name);
+   if(!aliases.has(norm(t.name)))aliases.set(norm(t.name),new Set());
+   aliases.get(norm(t.name)).add(t.id);
+   if(t.manager)managerNames.set(t.id,t.manager);
+  }
+  const expected=st?.expected||mt?.expected||0;
+  const conflict=st&&mt&&st.expected!==mt.expected;
+  if(conflict||ids.size!==expected||expected<2){
+   data.discovery.error='Could not confirm all teams: '+ids.size+' of '+(expected||'unknown')+(conflict?' (standings and managers counts disagree)':'');
+   throw new Error(data.discovery.error+' — save the diagnostic JSON to share');
+  }
+  const resolveName=n=>{const a=aliases.get(norm(n));return a?.size===1?[...a][0]:null};
+  data.teams=Array.from(ids,([id,name])=>({id,name,manager:managerNames.get(id)||null}));
+  for(const [kind,suffix] of [['recordbook','/recordbook'],['rosters','/starters'],['settings','/settings'],['draft','/draftresults']]){
    button.textContent='SvS • '+kind;
    const page=await get(kind,base+suffix);if(page)data.pages.push(page);
   }
@@ -103,15 +144,15 @@ button.addEventListener('click',async()=>{
     const scoreRow=page.tables.flat().find(r=>r.length===3&&r[1]==='Points'&&r[0]!==''&&r[2]!==''&&Number.isFinite(Number(r[0]))&&Number.isFinite(Number(r[2])));
     const projRow=page.tables.flat().find(r=>r.length===3&&r[1]==='Orig Proj');
     const header=page.text.split('Viewing Info for League:').pop().split('\n').slice(1,18);
-    const record=/^\d+-\d+-\d+(?:\s*\|.*)?$/;
+    const record=/^\d+\s*[-–]\s*\d+(?:\s*[-–]\s*\d+)?(?:\s*\|.*)?$/;
     const ri=header.map((x,i)=>record.test(x)?i:-1).filter(i=>i>=2);
     const pi=header.indexOf('Points');
     const a=ri.length>=2?header[ri[0]-2]:null,b=ri.length>=2?header[ri[1]-2]:null;
-    const aId=Array.from(ids).find(([,n])=>n===a)?.[0],bId=Array.from(ids).find(([,n])=>n===b)?.[0];
+    const aId=resolveName(a),bId=resolveName(b);
     const result=header.includes('Winner')&&header.includes('Loser')?'final':header.includes('Tie')||header.includes('Tied')?'tie':'unknown';
     if(!scoreRow||pi<0||!aId||!bId||aId===bId||![aId,bId].includes(id)){
      unresolved.push({id,reason:'No recognizable matchup (possible bye or format change)',header});
-     if(!detail)data.pages.push({kind:'unparsed-matchup',week,requestedTeamId:id,header,scoreRow:scoreRow||null});
+     if(!detail)data.pages.push({kind:'unparsed-matchup',week,requestedTeamId:id,header,scoreRow:scoreRow||null,teamLinks:page.links.filter(l=>scopedId(l.path)!==null).slice(0,40)});
      continue;
     }
     const key=[aId,bId].sort((x,y)=>x-y).join(':');
@@ -125,6 +166,6 @@ button.addEventListener('click',async()=>{
   }
   save(data);button.textContent='SvS • Export ready';
  }catch(e){alert('Export stopped: '+e.message);if(data.pages.length||data.games.length)save(data)}
- finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season',3000)}
+ finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season (0.4.0)',3000)}
 });
 })();
