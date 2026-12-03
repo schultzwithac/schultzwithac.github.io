@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SvS Yahoo History Exporter
 // @namespace    https://schultzwithac.com/svs/
-// @version      0.1.0
+// @version      0.2.0
 // @description  Export one authenticated Yahoo league season as a local JSON file.
 // @match        https://football.fantasysports.yahoo.com/*
 // @grant        none
@@ -33,7 +33,18 @@ function snapshot(doc,url){
  return {title:doc.title,text:content,tables,links};
 }
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function save(data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const href=URL.createObjectURL(blob);const a=document.createElement('a');a.href=href;a.download='svs-yahoo-'+data.season+'-'+data.leagueId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000)}
+function save(data){
+ const json=JSON.stringify(data,null,2);
+ const filename='svs-yahoo-'+data.season+'-'+data.leagueId+'.json';
+ const previous=document.getElementById('svs-export-result');if(previous)previous.remove();
+ const panel=document.createElement('section');panel.id='svs-export-result';Object.assign(panel.style,{position:'fixed',bottom:'65px',right:'18px',width:'min(420px,calc(100vw - 36px))',zIndex:'2147483647',padding:'18px',background:'#142334',color:'#fff',border:'2px solid #f6c75b',borderRadius:'10px',font:'14px/1.5 system-ui',boxShadow:'0 3px 16px #0009'});
+ const heading=document.createElement('strong');heading.textContent='Export ready: '+data.pages.length+' page captures';panel.append(heading);
+ const info=document.createElement('p');info.textContent=filename+' · '+Math.round(json.length/1024)+' KB. Click Save JSON below. If your browser blocks downloads, use Copy JSON and save the text in Notepad. Review before sharing.';panel.append(info);
+ const href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+ const link=document.createElement('a');link.href=href;link.download=filename;link.textContent='Save JSON';Object.assign(link.style,{display:'inline-block',background:'#f6c75b',color:'#111b26',padding:'10px',borderRadius:'6px',fontWeight:'bold',marginRight:'8px'});panel.append(link);
+ const copy=document.createElement('button');copy.textContent='Copy JSON';copy.onclick=async()=>{try{await navigator.clipboard.writeText(json);copy.textContent='Copied!'}catch{const box=document.createElement('textarea');box.value=json;box.style.width='100%';box.rows=6;panel.append(box);box.focus();box.select();copy.textContent='Press Ctrl+C'}};panel.append(copy);
+ const close=document.createElement('button');close.textContent='Close';close.style.marginLeft='8px';close.onclick=()=>{URL.revokeObjectURL(href);panel.remove()};panel.append(close);document.body.append(panel);
+}
 button.addEventListener('click',async()=>{
  if(button.disabled)return;
  const season=match[1]||prompt('Season year for this league page:',String(new Date().getFullYear()));
@@ -53,7 +64,7 @@ button.addEventListener('click',async()=>{
    data.pages.push({...item,finalPath:final.pathname,...snap});
   }catch(e){failures++;data.pages.push({...item,error:String(e.message||e)})}
   await delay(650);
- }save(data);button.textContent='SvS • Export saved';alert('Saved '+data.pages.length+' page captures ('+failures+' fetch errors). These are raw page snapshots, not yet validated matchup records. Review before sharing. Nothing was uploaded.');
+ }save(data);button.textContent='SvS • Export ready';
  }catch(e){alert('Export stopped: '+e.message);if(data.pages.length)save(data)}finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season',3000)}
 });
 })();
