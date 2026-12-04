@@ -1,0 +1,128 @@
+{
+  "year": 2026,
+  "format": "double-elimination teams, bracket reset",
+  "teams": [
+    [
+      "1",
+      "Chubb / Merl"
+    ],
+    [
+      "2",
+      "Ludwig / Dano"
+    ],
+    [
+      "3",
+      "Rob / Sees"
+    ],
+    [
+      "4",
+      "Mike / Von"
+    ],
+    [
+      "5",
+      "Ang / Doog"
+    ],
+    [
+      "6",
+      "Dove / Dave"
+    ]
+  ],
+  "games": [
+    [
+      1,
+      "Upper",
+      "Mike / Von",
+      5,
+      "Ang / Doog",
+      6
+    ],
+    [
+      2,
+      "Upper",
+      "Rob / Sees",
+      8,
+      "Dove / Dave",
+      9
+    ],
+    [
+      3,
+      "Upper",
+      "Chubb / Merl",
+      6,
+      "Ang / Doog",
+      5
+    ],
+    [
+      4,
+      "Upper",
+      "Dove / Dave",
+      4,
+      "Ludwig / Dano",
+      6
+    ],
+    [
+      5,
+      "Lower",
+      "Rob / Sees",
+      4,
+      "Ang / Doog",
+      6
+    ],
+    [
+      6,
+      "Lower",
+      "Mike / Von",
+      6,
+      "Dove / Dave",
+      5
+    ],
+    [
+      7,
+      "Upper final",
+      "Chubb / Merl",
+      5,
+      "Ludwig / Dano",
+      6
+    ],
+    [
+      8,
+      "Lower",
+      "Ang / Doog",
+      6,
+      "Mike / Von",
+      5
+    ],
+    [
+      9,
+      "Lower final",
+      "Ang / Doog",
+      6,
+      "Chubb / Merl",
+      5
+    ],
+    [
+      10,
+      "Championship",
+      "Ludwig / Dano",
+      5,
+      "Ang / Doog",
+      6
+    ],
+    [
+      11,
+      "Bracket reset",
+      "Ang / Doog",
+      5,
+      "Ludwig / Dano",
+      6
+    ]
+  ],
+  "champions": [
+    "Ludwig",
+    "Dano"
+  ],
+  "runnersUp": [
+    "Ang",
+    "Doog"
+  ]
+}
