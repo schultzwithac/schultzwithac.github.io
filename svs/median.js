@@ -1,0 +1,19 @@
+(()=>{"use strict";
+const el=document.getElementById("median-standings");if(!el)return;
+const historical=el.dataset.season==="2025",d=historical?window.SVS2025:window.SVS;if(!d){el.textContent="Season data unavailable.";return}
+const owners=historical?d.owners.slice(1):d.names;
+const weeks=historical?Array.from({length:d.regularWeeks},(_,i)=>{const scores=Array(owners.length).fill(null),opponents=Array(owners.length).fill(null);for(const [w,a,x,b,y] of d.rows){if(w!==i+1)continue;if(scores[a-1]!==null||scores[b-1]!==null)throw Error("Duplicate team in week");scores[a-1]=x;scores[b-1]=y;opponents[a-1]=b-1;opponents[b-1]=a-1}return{scores,opponents}}):d.scores.map((r,i)=>{const opponents=Array(owners.length).fill(null);for(const [a,b] of d.schedule[i]){opponents[a]=b;opponents[b]=a}return{scores:r.map(x=>Math.round(x*100)),opponents}});
+if(weeks.some(w=>w.scores.some(x=>!Number.isFinite(x))||w.opponents.some(x=>!Number.isInteger(x)))){el.textContent="Incomplete weekly coverage; median standings are unavailable.";return}
+const medians=weeks.map(w=>{const s=[...w.scores].sort((a,b)=>a-b),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2});
+const score=(a,b)=>a>b?0:a<b?1:2,record=()=>[0,0,0],fmt=r=>r[0]+"–"+r[1]+(r[2]?"–"+r[2]:""),pct=r=>r[0]+r[2]/2;
+const stats=owners.map((name,i)=>{const h=record(),m=record(),combined=record(),sweeps=[0,0,0],weekly=[];let pf=0,all=0;weeks.forEach((w,k)=>{const p=w.scores[i],a=score(p,w.scores[w.opponents[i]]),b=score(p,medians[k]);h[a]++;m[b]++;combined[a]++;combined[b]++;pf+=p;all+=w.scores.filter(x=>x<p).length;if(a!==2&&b!==2)sweeps[a+b]++;weekly.push({week:k+1,p,opponent:owners[w.opponents[i]],opponentPoints:w.scores[w.opponents[i]],median:medians[k],a,b})});return{name,h,m,combined,sweeps,pf,all,weekly,i}});
+const tie=(a,b)=>b.pf-a.pf||weeks.slice().reverse().reduce((diff,w)=>diff||w.scores[b.i]-w.scores[a.i],0)||a.i-b.i;
+const actual=[...stats].sort((a,b)=>pct(b.h)-pct(a.h)||tie(a,b)),alt=[...stats].sort((a,b)=>pct(b.combined)-pct(a.combined)||tie(a,b));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const table=(headers,rows)=>'<div class="table"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const arrow=n=>n>0?'<span class="good">↑ '+n+'</span>':n<0?'<span class="bad">↓ '+(-n)+'</span>':'—';
+const formatPts=x=>(x/100).toFixed(x%1?3:2);
+el.innerHTML=table(["Rank","Owner","Actual H2H","vs. Median","Combined","Move","2–0 weeks","1–1 weeks","0–2 weeks","PF","All-play wins"],alt.map((s,k)=>[k+1,esc(s.name),fmt(s.h),fmt(s.m),'<strong>'+fmt(s.combined)+'</strong>',arrow(actual.indexOf(s)-k),...s.sweeps,formatPts(s.pf),s.all]))+'<h3 style="margin-top:1.5em">Weekly breakdown</h3><label>Owner <select id="median-owner">'+alt.map(s=>'<option value="'+s.i+'">'+esc(s.name)+'</option>').join('')+'</select></label><div id="median-detail" style="margin-top:12px"></div>';
+const sel=document.getElementById("median-owner");if(owners.includes("Ang"))sel.value=owners.indexOf("Ang");
+function render(){const s=stats[+sel.value];document.getElementById("median-detail").innerHTML=table(["Week","Points","Opponent","Opponent points","League median","H2H","Median","Combined"],s.weekly.map(w=>{const r=record();r[w.a]++;r[w.b]++;return[w.week,formatPts(w.p),esc(w.opponent),formatPts(w.opponentPoints),formatPts(w.median),["W","L","T"][w.a],["W","L","T"][w.b],fmt(r)]}))}sel.onchange=render;render();
+})();

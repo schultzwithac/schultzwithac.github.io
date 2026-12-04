@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         SvS Yahoo History Exporter
 // @namespace    https://schultzwithac.com/svs/
-// @version      0.4.0
+// @version      0.4.1
 // @description  Export one authenticated Yahoo league season as a local JSON file.
 // @match        https://football.fantasysports.yahoo.com/*
-// @grant        none
+// @grant        GM_download
 // @run-at       document-idle
 // ==/UserScript==
 (function(){
@@ -14,7 +14,7 @@ const origin=location.origin;
 const match=location.pathname.match(/^\/(?:([0-9]{4})\/)?f1\/(\d+)(?:\/|$)/);
 if(!match)return;
 const button=document.createElement('button');
-button.id='svs-export-history';button.textContent='SvS • Export season (0.4.0)';
+button.id='svs-export-history';button.textContent='SvS • Export season (0.4.1)';
 Object.assign(button.style,{position:'fixed',bottom:'18px',right:'18px',zIndex:'2147483647',padding:'12px 16px',background:'#f6c75b',color:'#111b26',border:'1px solid #927121',borderRadius:'8px',font:'bold 14px system-ui',cursor:'pointer',boxShadow:'0 3px 16px #0006'});
 document.body.append(button);
 const redact=s=>s.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email redacted]');
@@ -42,7 +42,17 @@ function save(data){
  const heading=document.createElement('strong');heading.textContent='Export ready: '+(data.games?.length||0)+' matchups, '+data.pages.length+' page captures';panel.append(heading);
  const info=document.createElement('p');info.textContent=filename+' · '+Math.round(json.length/1024)+' KB. Click Save JSON below. If your browser blocks downloads, use Copy JSON and save the text in Notepad. Review before sharing.';panel.append(info);
  const href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
- const link=document.createElement('a');link.href=href;link.download=filename;link.textContent='Save JSON';Object.assign(link.style,{display:'inline-block',background:'#f6c75b',color:'#111b26',padding:'10px',borderRadius:'6px',fontWeight:'bold',marginRight:'8px'});panel.append(link);
+ const link=document.createElement('button');link.type='button';link.textContent='Save JSON';Object.assign(link.style,{display:'inline-block',background:'#f6c75b',color:'#111b26',padding:'10px',borderRadius:'6px',fontWeight:'bold',marginRight:'8px'});panel.append(link);
+ const status=document.createElement('p');status.setAttribute('aria-live','polite');panel.append(status);
+ link.onclick=async()=>{try{
+  if(typeof window.showSaveFilePicker==='function'){
+   const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'JSON file',accept:{'application/json':['.json']}}]});
+   const writable=await handle.createWritable();await writable.write(json);await writable.close();status.textContent='File saved.';return;
+  }
+ }catch(e){if(e.name==='AbortError'){status.textContent='Save cancelled.';return}}
+ try{if(typeof GM_download==='function'){GM_download({url:href,name:filename,saveAs:true,onload:()=>status.textContent='Download completed.',onerror:e=>{status.textContent='Download failed. Use Copy JSON instead. '+(e?.error||'')}});return}}catch(e){}
+ const anchor=document.createElement('a');anchor.href=href;anchor.download=filename;panel.append(anchor);anchor.click();anchor.remove();status.textContent='Download requested; check Ctrl+J, or use Copy JSON.';
+ };
  const copy=document.createElement('button');copy.textContent='Copy JSON';copy.onclick=async()=>{try{await navigator.clipboard.writeText(json);copy.textContent='Copied!'}catch{const box=document.createElement('textarea');box.value=json;box.style.width='100%';box.rows=6;panel.append(box);box.focus();box.select();copy.textContent='Press Ctrl+C'}};panel.append(copy);
  const close=document.createElement('button');close.textContent='Close';close.style.marginLeft='8px';close.onclick=()=>{URL.revokeObjectURL(href);panel.remove()};panel.append(close);document.body.append(panel);
 }
@@ -166,6 +176,6 @@ button.addEventListener('click',async()=>{
   }
   save(data);button.textContent='SvS • Export ready';
  }catch(e){alert('Export stopped: '+e.message);if(data.pages.length||data.games.length)save(data)}
- finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season (0.4.0)',3000)}
+ finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season (0.4.1)',3000)}
 });
 })();
