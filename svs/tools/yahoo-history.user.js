@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SvS Yahoo History Exporter
 // @namespace    https://schultzwithac.com/svs/
-// @version      0.4.1
+// @version      0.4.2
 // @description  Export one authenticated Yahoo league season as a local JSON file.
 // @match        https://football.fantasysports.yahoo.com/*
 // @grant        GM_download
@@ -14,7 +14,7 @@ const origin=location.origin;
 const match=location.pathname.match(/^\/(?:([0-9]{4})\/)?f1\/(\d+)(?:\/|$)/);
 if(!match)return;
 const button=document.createElement('button');
-button.id='svs-export-history';button.textContent='SvS • Export season (0.4.1)';
+button.id='svs-export-history';button.textContent='SvS • Export season (0.4.2)';
 Object.assign(button.style,{position:'fixed',bottom:'18px',right:'18px',zIndex:'2147483647',padding:'12px 16px',background:'#f6c75b',color:'#111b26',border:'1px solid #927121',borderRadius:'8px',font:'bold 14px system-ui',cursor:'pointer',boxShadow:'0 3px 16px #0006'});
 document.body.append(button);
 const redact=s=>s.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email redacted]');
@@ -61,6 +61,8 @@ button.addEventListener('click',async()=>{
  const season=match[1]||prompt('Season year for this league page:',String(new Date().getFullYear()));
  if(!season||!/^\d{4}$/.test(season))return;
  const last=Number(prompt('Last week to export (include playoffs for completed seasons):',Number(season)<=2020?'16':'17'));
+ const first=Number(prompt('First week to export (use 1 for a new season; resume from the first incomplete week):','1'));
+ if(!Number.isInteger(first)||first<1||first>last)return;
  if(!Number.isInteger(last)||last<1||last>18)return;
  const leagueId=match[2],base=origin+'/'+(match[1]?match[1]+'/':'')+'f1/'+leagueId;
  const detail=confirm('Include full player-level matchup detail? Cancel = compact team scores (recommended).');
@@ -72,7 +74,7 @@ button.addEventListener('click',async()=>{
   let item={kind,url,...extra};
   try{
    const r=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(20000)});
-   if(r.status===429){stopped=true;throw new Error('Yahoo rate limit; stopped')}
+   if([403,429,999].includes(r.status)){stopped=true;data.stopReason='Yahoo denied access (HTTP '+r.status+'); export stopped. Do not retry until normal access returns.';throw new Error(data.stopReason)}
    if(!r.ok)throw new Error('HTTP '+r.status);
    const final=new URL(r.url);
    if(final.origin!==origin||!final.pathname.includes('/f1/'+leagueId))throw new Error('Unexpected redirect');
@@ -81,7 +83,7 @@ button.addEventListener('click',async()=>{
    if(snap.text.length<120||/^(sign in|login|error)$/i.test(snap.title.trim()))throw new Error('No usable page');
    return {...item,finalPath:final.pathname,...snap};
   }catch(e){data.pages.push({...item,error:String(e.message||e)});return null}
-  finally{await delay(650)}
+  finally{if(!stopped)await delay(2000)}
  }
  const teamId=path=>{const m=path.match(/\/f1\/\d+\/(\d+)\/?$/);return m?Number(m[1]):null};
  try{
@@ -140,7 +142,7 @@ button.addEventListener('click',async()=>{
    button.textContent='SvS • '+kind;
    const page=await get(kind,base+suffix);if(page)data.pages.push(page);
   }
-  for(let week=1;week<=last&&!stopped;week++){
+  for(let week=first;week<=last&&!stopped;week++){
    const seen=new Set(),attempted=new Set(),pairs=new Set(),unresolved=[];
    for(const id of ids.keys()){
     if(stopped)break;
@@ -174,8 +176,8 @@ button.addEventListener('click',async()=>{
    }
    data.coverage.push({week,matchups:pairs.size,teamsCovered:seen.size,teamCount:ids.size,unresolved:unresolved.filter(x=>!seen.has(x.id))});
   }
-  save(data);button.textContent='SvS • Export ready';
+  save(data);button.textContent=stopped?'SvS • Export stopped':'SvS • Export ready';if(data.stopReason)alert(data.stopReason+' Partial JSON is available to save or copy.');
  }catch(e){alert('Export stopped: '+e.message);if(data.pages.length||data.games.length)save(data)}
- finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season (0.4.1)',3000)}
+ finally{button.disabled=false;setTimeout(()=>button.textContent='SvS • Export season (0.4.2)',3000)}
 });
 })();
