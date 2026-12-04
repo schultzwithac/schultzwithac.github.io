@@ -4,67 +4,79 @@
     {
       "season": 2013,
       "inscribedName": "Buehler",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "Buehler"
     },
     {
       "season": 2014,
       "inscribedName": "VonBlohn",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "VonBlohn"
     },
     {
       "season": 2015,
       "inscribedName": "Sees",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "Sees"
     },
     {
       "season": 2016,
       "inscribedName": "VonBlohn",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "VonBlohn"
     },
     {
       "season": 2017,
       "inscribedName": "Chubb",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "Chubb"
     },
     {
       "season": 2018,
       "inscribedName": "VonBlohn",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "VonBlohn"
     },
     {
       "season": 2019,
       "inscribedName": "VonBlohn",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "VonBlohn"
     },
     {
       "season": 2020,
       "inscribedName": "Eisenhuth",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "Eisenhuth"
     },
     {
       "season": 2021,
       "inscribedName": "Eisenhuth",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "Eisenhuth"
     },
     {
       "season": 2022,
       "inscribedName": "VonBlohn",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "VonBlohn"
     },
     {
       "season": 2023,
       "inscribedName": "VonBlohn",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "VonBlohn"
     },
     {
       "season": 2024,
       "inscribedName": "Kaszmetskie",
-      "spellingConfirmed": false
+      "displayName": "Kasz"
     },
     {
       "season": 2025,
       "inscribedName": "Smith",
-      "spellingConfirmed": true
+      "spellingConfirmed": true,
+      "displayName": "Smith"
     }
   ],
   "note": "Do not infer awards from standings. Historical Toilet Bowl and current regular-season rules differ."
