@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const el=document.getElementById("median-standings");if(!el)return;
-const historical=el.dataset.season==="2025",d=historical?window.SVS2025:window.SVS;if(!d){el.textContent="Season data unavailable.";return}
+const historical=el.dataset.season!=="2026",d=historical?window["SVS"+el.dataset.season]:window.SVS;if(!d){el.textContent="Season data unavailable.";return}
 const owners=historical?d.owners.slice(1):d.names;
 const weeks=historical?Array.from({length:d.regularWeeks},(_,i)=>{const scores=Array(owners.length).fill(null),opponents=Array(owners.length).fill(null);for(const [w,a,x,b,y] of d.rows){if(w!==i+1)continue;if(scores[a-1]!==null||scores[b-1]!==null)throw Error("Duplicate team in week");scores[a-1]=x;scores[b-1]=y;opponents[a-1]=b-1;opponents[b-1]=a-1}return{scores,opponents}}):d.scores.map((r,i)=>{const opponents=Array(owners.length).fill(null);for(const [a,b] of d.schedule[i]){opponents[a]=b;opponents[b]=a}return{scores:r.map(x=>Math.round(x*100)),opponents}});
 if(weeks.some(w=>w.scores.some(x=>!Number.isFinite(x))||w.opponents.some(x=>!Number.isInteger(x)))){el.textContent="Incomplete weekly coverage; median standings are unavailable.";return}
