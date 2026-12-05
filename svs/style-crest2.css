@@ -10,3 +10,8 @@ nav .brand img{display:block;width:124px;height:48px}
 nav .brand[href="/svs/"]:hover{filter:brightness(1.13)}
 @media (forced-colors:active){nav .brand img{forced-color-adjust:none;background:#101d2b;border-radius:4px}}
 nav .brand:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* Destination icons: compact decorative marks, with the existing headings as link text. */
+.card .tile-heading{display:flex;align-items:flex-start;gap:.48em}
+.tile-heading>svg{flex:0 0 20px;width:20px;height:20px;margin-top:.08em;color:#dfb76d;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.tile-heading>span{min-width:0;overflow-wrap:anywhere}
