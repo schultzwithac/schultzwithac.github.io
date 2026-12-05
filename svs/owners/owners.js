@@ -8,7 +8,7 @@
   const total = r => r.w + r.l + r.t;
   const points = v => (v / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const percent = r => total(r) ? ((r.w + r.t / 2) / total(r)).toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 1 }) : '—';
-  const seatNames = { Buehler: 'Rob', VonBlohn: 'Von', Sees: 'Sees', Chubb: 'Chubb', Eisenhuth: 'Jeff', Smith: 'Mike' };
+  const seatNames = { Buehler: 'Rob', VonBlohn: 'Von', Sees: 'Sees', Chubb: 'Chubb', Eisenhuth: 'Jeff', Smith: 'Mike', Kaszmetskie: 'Tom' };
   const historicalPong = [[2025, ['Chubb', 'Dano']]];
   function build(history, inscriptions, pong) {
     const owners = new Map();
