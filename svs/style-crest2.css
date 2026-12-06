@@ -15,3 +15,27 @@ nav .brand:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .card .tile-heading{display:flex;align-items:flex-start;gap:.48em}
 .tile-heading>svg{flex:0 0 20px;width:20px;height:20px;margin-top:.08em;color:#dfb76d;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .tile-heading>span{min-width:0;overflow-wrap:anywhere}
+
+/* Shared SvS league navigation. Dropdowns are native details/summary. */
+.svs-nav{position:relative;z-index:10;display:flex;gap:0 24px;flex-wrap:nowrap;align-items:center;padding-top:12px;padding-bottom:12px}
+.svs-nav-links{display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap;min-width:0}
+.svs-nav-links>a,.svs-nav summary{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.38rem .58rem;border-radius:6px;color:#ece5dd;font-weight:650;white-space:nowrap;text-decoration:none}
+.svs-nav-links>a:hover,.svs-nav summary:hover,.svs-nav summary:focus-visible,.svs-nav details[open]>summary{background:#ffffff12;color:var(--gold)}
+.svs-nav [aria-current="page"],.svs-nav .svs-nav-section>summary{color:var(--gold);background:#d6a95d19}
+.svs-nav a:focus-visible,.svs-nav summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.svs-nav details{position:relative}
+.svs-nav summary{cursor:pointer;list-style:none}
+.svs-nav summary::-webkit-details-marker{display:none}
+.svs-nav summary::after{content:"";display:block;width:.37rem;height:.37rem;margin:-.18rem .08rem 0;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.svs-nav details[open]>summary::after{transform:rotate(225deg);margin-top:.18rem}
+.svs-nav-panel{position:absolute;top:calc(100% + 4px);right:0;min-width:12rem;background:#21191f;border:1px solid #9a754b;border-radius:9px;padding:.32rem;box-shadow:0 12px 30px #0009}
+.svs-nav-panel a{box-sizing:border-box;display:flex;align-items:center;min-height:44px;padding:.44rem .65rem;border-radius:5px;color:#ece5dd;text-decoration:none}
+.svs-nav-panel a:hover,.svs-nav-panel a:focus-visible{background:#ffffff12;color:var(--gold)}
+@media(max-width:720px){
+ .svs-nav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding-block:8px}
+ nav.svs-nav a.brand img{width:clamp(78px,25vw,106px);height:auto}
+ .svs-nav-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+ .svs-nav-links>a,.svs-nav summary{min-height:44px;font-size:.84rem;white-space:normal;line-height:1.15;text-align:center;padding:.25rem .2rem}
+ .svs-nav details{position:static}
+ .svs-nav-panel{inset-inline:14px;top:calc(100% - 4px);min-width:0}
+}
