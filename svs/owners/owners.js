@@ -64,6 +64,11 @@
     for (const p of owners.values()) {
       p.founding = p.seasons.some(s => s.year === 2013);
       p.active = current.owners.includes(p.name);
+      const finished = p.seasons.filter(season => season.finish !== null);
+      p.averageFinish = finished.length ? {
+        count: finished.length,
+        place: finished.reduce((sum, season) => sum + season.finish, 0) / finished.length
+      } : null;
       p.mostPlayed = [...p.opponents].sort((a, b) => total(b[1]) - total(a[1]) || byName.compare(a[0], b[0]))[0];
     }
     return { year: current.year, weeks: current.regularWeeks, owners: [...owners.values()].sort((a, b) => byName.compare(a.name, b.name)) };
@@ -101,6 +106,10 @@
       ['Championship bracket', total(playoffs) ? record(playoffs) : '—'],
       ['Points per game', playable ? points(p.pf / playable) : '—']
     ].map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
+    const avg = p.averageFinish;
+    const finish = '<p class="owner-highlight"><strong>Average final place:</strong> ' + (avg
+      ? avg.place.toFixed(2) + ' across ' + avg.count + ' completed ' + (avg.count === 1 ? 'season' : 'seasons')
+      : 'No completed seasons on record') + '.</p>';
     const insight = best ? '<p class="owner-highlight"><strong>High-water mark:</strong> ' + points(best.pf) + ' vs. <a href="#' + slug(best.opp) + '">' + safe(best.opp) + '</a> in Week ' + best.week + ', ' + linkYear(best.year, current) + '.</p>' : '';
     const rival = mostPlayed ? '<li>Most-played regular-season opponent: <a href="#' + slug(mostPlayed[0]) + '">' + safe(mostPlayed[0]) + '</a> (' + record(mostPlayed[1]) + ' in ' + total(mostPlayed[1]) + ').</li>' : '';
     const pongDetail = pong ? '<li><a href="/svs/thunderdome/">' + pong.year + ' Thunderdome</a>: ' + safe(pong.team) + ', seed ' + safe(pong.seed) + ', ' + record(pong.record) + ' as a team.</li>' : '';
@@ -109,7 +118,7 @@
     const yrs = yearsText(seasons.map(s => s.year));
     const older = rings.includes(2012) ? ' · plus 2012 ESPN title' : '';
     return '<article class="card owner-card" id="' + id + '"><header class="owner-head"><div><h2><a href="#' + id + '">' + n + '</a></h2><p class="muted">' + seasons.length + ' archived seasons · ' + yrs + older + '</p></div><span class="owner-status">' + activeYear + '</span></header>'
-      + (honorRow ? '<div class="owner-badges">' + honorRow + '</div>' : '') + '<dl class="owner-stats">' + stats + '</dl>' + insight
+      + (honorRow ? '<div class="owner-badges">' + honorRow + '</div>' : '') + '<dl class="owner-stats">' + stats + '</dl>' + finish + insight
       + '<details><summary>Career details &amp; season log <span aria-hidden="true">↗</span></summary><div class="owner-details"><ul>'
       + honorsDetail + '<li>' + weekly + ' weekly high ' + (weekly === 1 ? 'score' : 'scores') + ' in the regular-season archive.</li>'
       + (finals.length ? '<li>Yahoo-era title games: ' + finals.join(', ') + '.</li>' : '') + rival + pongDetail
