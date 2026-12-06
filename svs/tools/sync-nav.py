@@ -24,13 +24,13 @@ GROUPS = [
         ('Rivalry Central', '/svs/rivalries/'),
         ('Season Archives', '/svs/records/#season-archives'),
         ('Alternate Universe', '/svs/alternate/'),
+        ('League Rules', '/svs/settings/'),
     ]),
-    ('League Life', [
+    ('Traditions', [
         ('Draftravaganza', '/svs/draftravaganza/'),
         ('Thunderdome', '/svs/thunderdome/'),
         ('Seat of Shame', '/svs/seat-of-shame/'),
         ('League Lore', '/svs/lore/'),
-        ('League Rules', '/svs/settings/'),
     ]),
 ]
 NAV = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
