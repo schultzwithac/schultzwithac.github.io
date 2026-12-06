@@ -114,7 +114,7 @@
     const rival = mostPlayed ? '<li>Most-played regular-season opponent: <a href="#' + slug(mostPlayed[0]) + '">' + safe(mostPlayed[0]) + '</a> (' + record(mostPlayed[1]) + ' in ' + total(mostPlayed[1]) + ').</li>' : '';
     const pongDetail = pong ? '<li><a href="/svs/thunderdome/">' + pong.year + ' Thunderdome</a>: ' + safe(pong.team) + ', seed ' + safe(pong.seed) + ', ' + record(pong.record) + ' as a team.</li>' : '';
     const rows = [...seasons].reverse().map(s => '<tr><td>' + linkYear(s.year, current) + '</td><td>' + record(s.regular) + '</td><td>' + (s.finish ?? (s.year === current ? 'In progress' : '—')) + '</td></tr>').join('');
-    const activeYear = active ? current + ' roster' : 'Alumni';
+    const activeYear = active ? 'Member' : 'Alumni';
     const yrs = yearsText(seasons.map(s => s.year));
     const older = rings.includes(2012) ? ' · plus 2012 ESPN title' : '';
     return '<article class="card owner-card" id="' + id + '"><header class="owner-head"><div><h2><a href="#' + id + '">' + n + '</a></h2><p class="muted">' + seasons.length + ' archived seasons · ' + yrs + older + '</p></div><span class="owner-status">' + activeYear + '</span></header>'
