@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 SVS = ROOT / 'svs'
-VERSION = 'nav1'
+VERSION = 'space1'
 ASSET_VERSION = 'nav1'
 DIRECT = [
     ('Dispatch', '/svs/#dispatches'),

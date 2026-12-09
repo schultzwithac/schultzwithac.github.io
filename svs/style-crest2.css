@@ -39,3 +39,10 @@ nav .brand:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
  .svs-nav details{position:static}
  .svs-nav-panel{inset-inline:14px;top:calc(100% - 4px);min-width:0}
 }
+
+/* Separate consecutive content blocks without changing spacing inside tables or grids. */
+main .table + :is(h3, section, .table),
+main div:has(> .table:last-child) + :is(h3, section),
+main > .card + .card{margin-block-start:1rem}
+main label:has(select) + div:has(> .table),
+main summary + .table{margin-block-start:.625rem}
