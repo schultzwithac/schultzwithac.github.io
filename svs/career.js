@@ -5,7 +5,26 @@ const option=(v,l)=>'<option value="'+esc(v)+'">'+esc(l)+'</option>',yearOptions
 const get=(name,year)=>stats.find(s=>s.name===name)?.byYear.find(y=>y.year===year);
 if($("championship-stats")){const leaders=stats.filter(s=>s.titles).sort((a,b)=>b.titles-a.titles||a.name.localeCompare(b.name));$("championship-stats").innerHTML='<h2>Championship leaderboard</h2>'+table(["Owner","Titles","Years"],leaders.map(s=>[s.name,s.titles,champions.flatMap((n,i)=>n===s.name?[2012+i]:[]).join(", ")]))+'<h2>Every championship</h2>'+table(["Season","Champion","Runner-up","Final score"],champions.map((name,i)=>{const y=2012+i,s=seasons.find(s=>s.year===y),g=s?.games.find(g=>g.round==="Championship");return[y,name,s?.finish[1]||"—",g?fmt(g.a===name?g.x:g.y)+"–"+fmt(g.a===name?g.y:g.x):"—"]}).reverse())+'<h2>Championship paths</h2><label>Season <select id="champ-year">'+seasons.filter(s=>s.finish.length).slice().reverse().map(s=>option(s.year,s.year)).join("")+'</select></label><div id="champ-path"></div>';const render=()=>{const s=seasons.find(s=>s.year===Number($("champ-year").value)),name=s.finish[0];$("champ-path").innerHTML='<h3>'+esc(name)+' · '+s.year+'</h3>'+table(["Round","Opponent","Points","Opponent points","Result"],s.games.filter(g=>g.phase==="title"&&(g.a===name||g.b===name)).sort((a,b)=>a.week-b.week).map(g=>{const x=g.a===name?g.x:g.y,y=g.a===name?g.y:g.x;return[g.round,g.a===name?g.b:g.a,fmt(x),fmt(y),x===y?"Tie · advanced":"Win"]}))};$("champ-year").onchange=render;render()}
 if($("weekly-stats")){const ranked=stats.filter(s=>s.highs).sort((a,b)=>b.highs-a.highs||a.name.localeCompare(b.name));$("weekly-stats").innerHTML='<h2>Weekly high scores by season</h2><label>Season <select id="weekly-year">'+yearOptions+'</select></label><div id="weekly-season"></div><h2>Career weekly high scores</h2><p>Regular-season weeks only. Each owner tied for the weekly high score gets credit.</p>'+table(["Owner","Weekly high scores","Weeks played","High score rate"],ranked.map(s=>[s.name,s.highs,s.r.n,(s.highs/s.r.n*100).toFixed(1)+"%"]))+'<h2>Year-by-year weekly high score totals</h2>'+table(["Owner",...seasons.map(s=>s.year),"Total"],ranked.map(s=>[s.name,...seasons.map(y=>get(s.name,y.year)?.highs??"—"),s.highs]))+'<h2>Highest individual weekly scores</h2>'+table(["Season","Week","Owner","Points"],regular.flatMap(g=>[[g.year,g.week,g.a,g.x],[g.year,g.week,g.b,g.y]]).sort((a,b)=>b[3]-a[3]).slice(0,20).map(r=>[...r.slice(0,3),fmt(r[3])]));
-const render=()=>{const y=Number($("weekly-year").value),s=weekly.filter(w=>w.year===y),counts=stats.map(t=>[t.name,get(t.name,y)?.highs]).filter(r=>r[1]!==undefined).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));$("weekly-season").innerHTML=table(["Week","Owner","Points"],s.map(w=>[w.week,w.owners.join(" / "),fmt(w.points)]))+'<h3>Season tally</h3>'+table(["Owner","Weekly high scores"],counts)};$("weekly-year").onchange=render;render()}
+const wrongOpponents=year=>{
+  const season=seasons.find(s=>s.year===year);
+  if(!season)return "";
+  const rows=[];
+  for(let week=season.regularWeeks;week>=1;week--){
+    const pairs=season.games.filter(g=>g.phase==="regular"&&g.week===week);
+    const recorded=new Set(pairs.flatMap(g=>[g.a,g.b]));
+    if(recorded.size!==season.owners.length||pairs.length*2!==recorded.size||!season.owners.every(n=>recorded.has(n)))continue;
+    const defeats=pairs.filter(g=>g.x!==g.y).map(g=>g.x<g.y?[g.a,g.x,g.b,g.y]:[g.b,g.y,g.a,g.x]);
+    const high=Math.max(...defeats.map(r=>r[1]));
+    defeats.filter(r=>r[1]===high).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([loser,x,winner,y])=>{
+      rows.push([week,loser,x,winner,y]);
+    });
+  }
+  const intro='<section aria-labelledby="wrong-opponent"><h3 id="wrong-opponent">Wrong Opponent</h3><p>Highest team score in a loss each complete regular-season week. No cash, just receipts. Tied games aren’t losses; tied losing scores share the honors.</p>';
+  if(!rows.length)return intro+'<p>No qualifying losses in the complete weeks on record.</p></section>';
+  const latest=rows.filter(r=>r[0]===rows[0][0]).map(([,loser,x,winner,y])=>esc(loser)+' ('+fmt(x)+') lost to '+esc(winner)+' ('+fmt(y)+')').join('; ');
+  return intro+'<p><strong>Week '+rows[0][0]+':</strong> '+latest+'.</p><details><summary>See the weekly receipts</summary>'+table(["Week","Highest score in a loss","Winning opponent"],rows.map(([week,loser,x,winner,y])=>[week,loser+" · "+fmt(x),winner+" · "+fmt(y)]))+'</details></section>';
+};
+const render=()=>{const y=Number($("weekly-year").value),s=weekly.filter(w=>w.year===y),counts=stats.map(t=>[t.name,get(t.name,y)?.highs]).filter(r=>r[1]!==undefined).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));$("weekly-season").innerHTML=table(["Week","Owner","Points"],s.map(w=>[w.week,w.owners.join(" / "),fmt(w.points)]))+'<h3>Season tally</h3>'+table(["Owner","Weekly high scores"],counts)+wrongOpponents(y)};$("weekly-year").onchange=render;render()}
 if($("career-stats")){const high=regular.flatMap(g=>[[g.year,g.week,g.a,g.x],[g.year,g.week,g.b,g.y]]).sort((a,b)=>b[3]-a[3])[0],blow=[...regular].sort((a,b)=>Math.abs(b.x-b.y)-Math.abs(a.x-a.y))[0],closest=[...regular].filter(g=>g.x!==g.y).sort((a,b)=>Math.abs(a.x-a.y)-Math.abs(b.x-b.y))[0];const matchup=g=>g.a+" / "+g.b+" · "+g.year+" W"+g.week;
 const tieVerdict=g=>{
   if(g.phase==="regular")return "Recorded as a tie.";
