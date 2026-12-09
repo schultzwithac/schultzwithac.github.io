@@ -85,6 +85,38 @@
     else out.push([y, y]);
     return out;
   }, []).map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
+  // Fixed colors keep today's owners recognizable when another owner joins.
+  const lineupColors = {
+    ang: '#c6a5f1', chubb: '#f4b655', dan: '#78c6f4', dano: '#b9d784',
+    dave: '#db8aa9', doog: '#e0e59e', dove: '#b28ef0', gold: '#dcca70',
+    jeff: '#e4ab85', jim: '#91d6c2', latorre: '#bee1fa', ludwig: '#fd916f',
+    merl: '#8fa6e7', mike: '#ef87d2', rob: '#76d39b', sean: '#bf9d82',
+    sees: '#52cbd4', shea: '#c99eb7', todd: '#e37d7b', tom: '#b5b7cf',
+    von: '#8d96fa'
+  };
+  function renderLineup(owners, years) {
+    const rows = owners
+      .filter(p => p.seasons.some(s => years.includes(s.year)))
+      .map(p => ({ name: p.name, years: p.seasons.map(s => s.year).filter(y => years.includes(y)).sort((a, b) => a - b) }))
+      .sort((a, b) => a.years[0] - b.years[0] || byName.compare(a.name, b.name));
+    const extraColors = new Map(rows.filter(p => !Object.hasOwn(lineupColors, slug(p.name)))
+      .sort((a, b) => byName.compare(a.name, b.name))
+      .map((p, i) => [p.name, 'hsl(' + (i * 137.508 % 360).toFixed(4) + ' 65% 70%)']));
+    const headers = years.map(y => '<th scope="col">' + y + '</th>').join('');
+    const body = rows.map(p => {
+      const id = slug(p.name), color = extraColors.get(p.name) || lineupColors[id], yrs = new Set(p.years);
+      const cells = years.map(y => {
+        if (!yrs.has(y)) return '<td aria-label="Not on roster"></td>';
+        const style = (yrs.has(y - 1) ? '' : ' stint-start') + (yrs.has(y + 1) ? '' : ' stint-end');
+        return '<td class="lineup-season' + style + '" aria-label="On roster" title="' + safe(p.name) + ' · ' + y + '"><span></span></td>';
+      }).join('');
+      return '<tr style="--owner-color:' + color + '"><th scope="row"><a href="#' + id + '">' + safe(p.name) + '</a>'
+        + '<small>' + yearsText(p.years) + '</small></th>' + cells + '</tr>';
+    }).join('');
+    return '<div class="table lineup-scroll" tabindex="0" role="region" aria-labelledby="owner-timeline" aria-describedby="owner-timeline-help">'
+      + '<table aria-label="Owner participation by season" class="lineup-table"><thead><tr><th scope="col">Owner</th>'
+      + headers + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
   function render(p, current) {
     const { name, seats, rings, founding, pongTitles, active, seasons, regular, playoffs, best, mostPlayed, weekly, pong, finals } = p;
     const id = slug(name), n = safe(name), playable = total(regular);
@@ -126,8 +158,11 @@
   }
   const input = document.getElementById('owner-search'), status = document.getElementById('owner-filter'), match = document.getElementById('owner-count'), coverage = document.getElementById('owner-coverage');
   function json(url) { return fetch(url).then(r => { if (!r.ok) throw Error(url); return r.json(); }); }
+  const lineup = document.getElementById('owner-lineup');
   Promise.all([json('/svs/seat-of-shame/inscriptions.json'), json('/svs/thunderdome/2026.json')]).then(([inscriptions, pong]) => {
-    const d = build(window.SVSHistory.build(window), inscriptions, pong);
+    const history = window.SVSHistory.build(window);
+    const d = build(history, inscriptions, pong);
+    if (lineup) lineup.innerHTML = renderLineup(d.owners, history.seasons.map(s => s.year).filter(y => y >= 2013).sort((a, b) => a - b));
     root.innerHTML = d.owners.map(p => render(p, d.year)).join('');
     coverage.textContent = 'Fantasy records cover 2013–' + d.year + ' (through Week ' + d.weeks + ' for ' + d.year + '). Founding badges mark the inaugural 2013 Yahoo roster. The 2012 ESPN title counts, but 2012 games and roster aren’t archived.';
     const cards = new Map([...root.children].map(x => [x.id, x]));
@@ -154,6 +189,7 @@
     filter(); jump();
   }).catch(error => {
     match.textContent = 'The archive didn’t load. Try refreshing the page.';
+    if (lineup) lineup.textContent = 'The lineup didn’t load. Try refreshing the page.';
     console.error(error);
   });
 })();

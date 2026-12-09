@@ -46,3 +46,12 @@ main div:has(> .table:last-child) + :is(h3, section),
 main > .card + .card{margin-block-start:1rem}
 main label:has(select) + div:has(> .table),
 main summary + .table{margin-block-start:.625rem}
+
+/* Local navigation is intentionally quieter than the league-wide menu. */
+.svs-page-jumps{max-width:none;margin:1rem 0 1.3rem;padding:.35rem .7rem;gap:0 .75rem;background:#1c171a;border:1px solid var(--line);border-radius:6px}
+.svs-page-jumps span{color:var(--muted);font-size:.74rem;font-weight:800;letter-spacing:.075em;text-transform:uppercase;padding:.4rem .12rem}
+.svs-page-jumps a{color:var(--gold);line-height:1.25;min-height:34px;display:inline-flex;align-items:center;padding:.35rem .12rem}
+.svs-page-jumps a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.svs-jump-target{scroll-margin-block-start:1rem}
+#wrong-opponent{scroll-margin-block-start:1rem}
+.svs-page-jumps a[hidden]{display:none}

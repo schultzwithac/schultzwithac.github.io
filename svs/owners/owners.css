@@ -31,3 +31,19 @@
 .owner-details table{min-width:0;width:100%;font-size:.9rem}
 .owner-details th,.owner-details td{padding:.4rem}
 @media(max-width:720px){.owner-grid{grid-template-columns:minmax(0,1fr)}.owner-card{scroll-margin-top:5rem}}
+
+.lineup-scroll{overflow-x:auto;position:relative}
+.lineup-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.lineup-table{width:100%;border-collapse:separate;border-spacing:0}
+.lineup-table :is(th,td){padding:.38rem .3rem;text-align:center}
+.lineup-table thead th:not(:first-child){min-width:3.5rem}
+.lineup-table tr > :first-child{position:sticky;left:0;z-index:1;min-width:7rem;text-align:left;padding:.36rem .65rem;border-right:1px solid var(--line)}
+.lineup-table tbody th{background:#211b1e;color:var(--ink);font-size:.93rem;text-transform:none}
+.lineup-table tbody tr:nth-child(even) th{background:#2a2126}
+.lineup-table tbody th small{display:block;color:var(--muted);font-size:.72rem;font-weight:400}
+.lineup-table tbody th a{color:var(--ink);text-decoration:underline;text-underline-offset:.15em}
+.lineup-table td{padding:0;box-shadow:inset -1px 0 #ffffff12}
+.lineup-season span{display:block;height:.82rem;background:var(--owner-color)}
+.lineup-season.stint-start span{border-radius:.22rem 0 0 .22rem;margin-left:.2rem}
+.lineup-season.stint-end span{border-radius:0 .22rem .22rem 0;margin-right:.2rem}
+.lineup-season.stint-start.stint-end span{border-radius:.22rem}
