@@ -80,11 +80,11 @@
   const safe = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const icon = id => '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><use href="/svs/tile-icons.svg#' + id + '"></use></svg>';
   const linkYear = (year, now) => '<a href="' + (year === now ? '/svs/#standings' : '/svs/' + year + '/') + '">' + year + '</a>';
-  const yearsText = years => years.reduce((out, y, i) => {
+  const yearsText = (years, presentYear = null) => years.reduce((out, y, i) => {
     if (i && y === years[i - 1] + 1) out.at(-1)[1] = y;
     else out.push([y, y]);
     return out;
-  }, []).map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
+  }, []).map(([a, b]) => b === presentYear ? a + '–present' : a === b ? String(a) : a + '–' + b).join(', ');
   // Fixed colors keep today's owners recognizable when another owner joins.
   const lineupColors = {
     ang: '#c6a5f1', chubb: '#f4b655', dan: '#78c6f4', dano: '#b9d784',
@@ -97,7 +97,7 @@
   function renderLineup(owners, years) {
     const rows = owners
       .filter(p => p.seasons.some(s => years.includes(s.year)))
-      .map(p => ({ name: p.name, years: p.seasons.map(s => s.year).filter(y => years.includes(y)).sort((a, b) => a - b) }))
+      .map(p => ({ name: p.name, active: p.active, years: p.seasons.map(s => s.year).filter(y => years.includes(y)).sort((a, b) => a - b) }))
       .sort((a, b) => a.years[0] - b.years[0] || byName.compare(a.name, b.name));
     const extraColors = new Map(rows.filter(p => !Object.hasOwn(lineupColors, slug(p.name)))
       .sort((a, b) => byName.compare(a.name, b.name))
@@ -111,7 +111,7 @@
         return '<td class="lineup-season' + style + '" aria-label="On roster" title="' + safe(p.name) + ' · ' + y + '"><span></span></td>';
       }).join('');
       return '<tr style="--owner-color:' + color + '"><th scope="row"><a href="#' + id + '">' + safe(p.name) + '</a>'
-        + '<small>' + yearsText(p.years) + '</small></th>' + cells + '</tr>';
+        + '<small>' + yearsText(p.years, p.active ? years.at(-1) : null) + '</small></th>' + cells + '</tr>';
     }).join('');
     return '<div class="table lineup-scroll" tabindex="0" role="region" aria-labelledby="owner-timeline" aria-describedby="owner-timeline-help">'
       + '<table aria-label="Owner participation by season" class="lineup-table"><thead><tr><th scope="col">Owner</th>'
