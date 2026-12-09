@@ -11,7 +11,6 @@ SVS = ROOT / 'svs'
 VERSION = 'jumps1'
 ASSET_VERSION = 'jumps1'
 DIRECT = [
-    ('Dispatch', '/svs/#dispatches'),
     ('Standings', '/svs/#standings'),
     ('Owners', '/svs/owners/'),
     ('Record Book', '/svs/records/'),
@@ -37,8 +36,42 @@ NAV = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
 CSS = re.compile(r'(href="/svs/style-crest2\.css)(?:\?[^"]*)?(")')
 NAVJS = re.compile(r'<script src="/svs/league-nav\.js(?:\?[^"]*)?" defer></script>')
 DISPATCH = re.compile(r'<h2(?: id="dispatches")?>Dispatches</h2>')
+ISSUE_LINK = re.compile(r'href="(/svs/(\d{4})/week-(\d{1,2})/)"')
+ISSUE_TITLE = re.compile(r'<h1(?:\s[^>]*)?>(.*?)</h1>', re.S)
+PAST_ISSUES = re.compile(r'\n?<!-- generated:past-dispatches -->.*?<!-- /generated:past-dispatches -->\n?', re.S)
 
-def markup(current):
+def published_dispatches():
+    # Only issues listed in HQ's archive are published. Draft pages don't take over the menu.
+    hq = (SVS / 'index.html').read_text()
+    heading = DISPATCH.search(hq)
+    if not heading:
+        raise SystemExit('League HQ is missing its Dispatches heading')
+    archive = hq[heading.end():].partition('</main>')[0]
+    issues = {}
+    for href, year, week in ISSUE_LINK.findall(archive):
+        page = ROOT / href.lstrip('/') / 'index.html'
+        if not page.is_file():
+            raise SystemExit(f'Dispatch archive link has no page: {href}')
+        title = ISSUE_TITLE.search(page.read_text())
+        if not title:
+            raise SystemExit(f'Dispatch missing h1: {href}')
+        headline = html.unescape(re.sub(r'<[^>]+>', '', title[1])).strip()
+        issues[(int(year), int(week))] = (href, headline)
+    return [(y, w, *issues[y, w]) for y, w in sorted(issues, reverse=True)]
+
+def past_markup(issues):
+    links = ''.join(
+        f'<li><a href="{href}">{year} Week {week}: {html.escape(headline)}</a></li>\n'
+        for year, week, href, headline in issues
+    )
+    if not links:
+        return ''
+    return ('\n<!-- generated:past-dispatches -->\n<section aria-labelledby="past-dispatches">\n'
+            '<h2 id="past-dispatches">Past dispatches</h2>\n<ul>\n' + links
+            + '</ul>\n<p><a href="/svs/#dispatches">Browse dispatches at League HQ</a></p>\n'
+            '</section>\n<!-- /generated:past-dispatches -->\n')
+
+def markup(current, latest):
     def link(label, href):
         target = urlsplit(href)
         active = target.path == current and not target.fragment
@@ -56,14 +89,15 @@ def markup(current):
         '><img src="/svs/brand-crest.svg?v=2" width="124" height="48" alt="SvS · EST. 2012"></a>'
     )
     return ('<nav class="svs-nav" aria-label="League navigation">' + crest
-            + '<div class="svs-nav-links">' + ''.join(link(l, h) for l, h in DIRECT)
+            + '<div class="svs-nav-links">' + link('Dispatch', latest) + ''.join(link(l, h) for l, h in DIRECT)
             + ''.join(group(l, h) for l, h in GROUPS) + '</div></nav>')
 
-def update(path):
+def update(path, issues):
     raw = path.read_text()
     current = '/' + path.relative_to(ROOT).as_posix().removesuffix('index.html')
     script = f'<script src="/svs/league-nav.js?v={ASSET_VERSION}" defer></script>'
-    nxt, n = NAV.subn(lambda _: markup(current), raw, count=1)
+    latest = issues[0][2] if issues else '/svs/#dispatches'
+    nxt, n = NAV.subn(lambda _: markup(current, latest), raw, count=1)
     if n != 1 or len(NAV.findall(raw)) != 1:
         raise SystemExit(f'{path}: expected exactly one navigation element')
     nxt, n = CSS.subn(lambda m: m[1] + '?v=' + VERSION + m[2], nxt, count=1)
@@ -77,6 +111,9 @@ def update(path):
         nxt, n = DISPATCH.subn('<h2 id="dispatches">Dispatches</h2>', nxt, count=1)
         if n != 1:
             raise SystemExit('League HQ is missing its Dispatches heading')
+    nxt = PAST_ISSUES.sub('', nxt)
+    if current == latest and len(issues) > 1:
+        nxt = nxt.replace('</main>', past_markup(issues[1:]) + '</main>', 1)
     return raw, nxt
 
 def run():
@@ -84,9 +121,10 @@ def run():
     p.add_argument('--check', action='store_true')
     args = p.parse_args()
     pages = sorted(SVS.rglob('*.html'))
+    issues = published_dispatches()
     stale = []
     for path in pages:
-        raw, nxt = update(path)
+        raw, nxt = update(path, issues)
         if raw != nxt:
             stale.append(path.relative_to(ROOT).as_posix())
             if not args.check:

@@ -84,7 +84,7 @@
     if (i && y === years[i - 1] + 1) out.at(-1)[1] = y;
     else out.push([y, y]);
     return out;
-  }, []).map(([a, b]) => b === presentYear ? a + '–present' : a === b ? String(a) : a + '–' + b).join(', ');
+  }, []).map(([a, b]) => b === presentYear ? a + '–' : a === b ? String(a) : a + '–' + b).join(', ');
   // Fixed colors keep today's owners recognizable when another owner joins.
   const lineupColors = {
     ang: '#c6a5f1', chubb: '#f4b655', dan: '#78c6f4', dano: '#b9d784',
