@@ -10,7 +10,34 @@
   const percent = r => total(r) ? ((r.w + r.t / 2) / total(r)).toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 1 }) : '—';
   const seatNames = { Buehler: 'Rob', VonBlohn: 'Von', Sees: 'Sees', Chubb: 'Chubb', Eisenhuth: 'Jeff', Smith: 'Mike', Kaszmetskie: 'Tom' };
   const historicalPong = [[2025, ['Chubb', 'Dano']]];
-  function build(history, inscriptions, pong) {
+  // Earlier public snapshots can preserve a name that changed within a season.
+  // 2026: /svs/2026/week-13/snapshot.js.
+  const pastTeamNames = [[2026, 'Ludwig', 'Fear Boners']];
+  function collectTeamNames(seasons, source) {
+    const byOwner = new Map();
+    const addLabel = (owner, label, year) => {
+      if (typeof label !== 'string' || !label.trim()) return;
+      if (!byOwner.has(owner)) byOwner.set(owner, new Map());
+      const aliases = byOwner.get(owner), name = label.trim();
+      if (!aliases.has(name)) aliases.set(name, new Set());
+      aliases.get(name).add(year);
+    };
+    const latest = seasons.at(-1)?.year;
+    for (const season of seasons) {
+      const roster = source['SVS' + season.year] ?? (season.year === latest ? source.SVS : null);
+      const names = roster?.owners ?? roster?.names;
+      if (!Array.isArray(names) || roster?.teams?.length !== names.length) continue;
+      for (const owner of season.owners) {
+        const i = names.indexOf(owner);
+        if (i >= 0) addLabel(owner, roster.teams[i], season.year);
+      }
+    }
+    for (const [year, owner, label] of pastTeamNames) {
+      if (seasons.some(s => s.year === year && s.owners.includes(owner))) addLabel(owner, label, year);
+    }
+    return byOwner;
+  }
+  function build(history, inscriptions, pong, source = {}) {
     const owners = new Map();
     const add = name => {
       if (!owners.has(name)) owners.set(name, { name, seasons: [], rings: [], seats: [], pongTitles: [], pong: null, regular: blank(), playoffs: blank(), pf: 0, best: null, opponents: new Map(), weekly: 0, finals: [] });
@@ -61,7 +88,11 @@
       }
       for (const n of team.split(' / ')) if (owners.has(n)) owners.get(n).pong = { year: pong.year, seed, team, record: r };
     }
+    const byOwner = collectTeamNames(history.seasons, source);
     for (const p of owners.values()) {
+      p.teamNames = [...(byOwner.get(p.name) ?? [])]
+        .map(([name, years]) => ({ name, years: [...years].sort((a, b) => a - b) }))
+        .sort((a, b) => b.years.at(-1) - a.years.at(-1) || byName.compare(a.name, b.name));
       p.founding = p.seasons.some(s => s.year === 2013);
       p.active = current.owners.includes(p.name);
       const finished = p.seasons.filter(season => season.finish !== null);
@@ -117,6 +148,13 @@
       + '<table aria-label="Owner participation by season" class="lineup-table"><thead><tr><th scope="col">Owner</th>'
       + headers + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
+  function renderTeamNames(teams) {
+    if (!teams.length) return '';
+    const entries = teams.map(t => '<li><strong>' + safe(t.name) + '</strong> <span class="muted">· '
+      + yearsText(t.years) + '</span></li>').join('');
+    return '<details class="owner-team-names"><summary>Team names (' + teams.length
+      + ') <span aria-hidden="true">↗</span></summary><div class="owner-details"><ul>' + entries + '</ul></div></details>';
+  }
   function render(p, current) {
     const { name, seats, rings, founding, pongTitles, active, seasons, regular, playoffs, best, mostPlayed, weekly, pong, finals } = p;
     const id = slug(name), n = safe(name), playable = total(regular);
@@ -151,6 +189,7 @@
     const older = rings.includes(2012) ? ' · plus 2012 ESPN title' : '';
     return '<article class="card owner-card" id="' + id + '"><header class="owner-head"><div><h2><a href="#' + id + '">' + n + '</a></h2><p class="muted">' + seasons.length + ' archived seasons · ' + yrs + older + '</p></div><span class="owner-status">' + activeYear + '</span></header>'
       + (honorRow ? '<div class="owner-badges">' + honorRow + '</div>' : '') + '<dl class="owner-stats">' + stats + '</dl>' + finish + insight
+      + renderTeamNames(p.teamNames)
       + '<details><summary>Career details &amp; season log <span aria-hidden="true">↗</span></summary><div class="owner-details"><ul>'
       + honorsDetail + '<li>' + weekly + ' weekly high ' + (weekly === 1 ? 'score' : 'scores') + ' in the regular-season archive.</li>'
       + (finals.length ? '<li>Yahoo-era title games: ' + finals.join(', ') + '.</li>' : '') + rival + pongDetail
@@ -161,7 +200,7 @@
   const lineup = document.getElementById('owner-lineup');
   Promise.all([json('/svs/seat-of-shame/inscriptions.json'), json('/svs/thunderdome/2026.json')]).then(([inscriptions, pong]) => {
     const history = window.SVSHistory.build(window);
-    const d = build(history, inscriptions, pong);
+    const d = build(history, inscriptions, pong, window);
     if (lineup) lineup.innerHTML = renderLineup(d.owners, history.seasons.map(s => s.year).filter(y => y >= 2013).sort((a, b) => a - b));
     root.innerHTML = d.owners.map(p => render(p, d.year)).join('');
     coverage.textContent = 'Fantasy records cover 2013–' + d.year + ' (through Week ' + d.weeks + ' for ' + d.year + '). Founding badges mark the inaugural 2013 Yahoo roster. The 2012 ESPN title counts, but 2012 games and roster aren’t archived.';
