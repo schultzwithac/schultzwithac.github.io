@@ -36,7 +36,7 @@ NAV = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
 CSS = re.compile(r'(href="/svs/style-crest2\.css)(?:\?[^"]*)?(")')
 NAVJS = re.compile(r'<script src="/svs/league-nav\.js(?:\?[^"]*)?" defer></script>')
 DISPATCH = re.compile(r'<h2(?: id="dispatches")?>Dispatches</h2>')
-ISSUE_LINK = re.compile(r'href="(/svs/(\d{4})/week-(\d{1,2})/)"')
+ISSUE_LINK = re.compile(r'href="(/svs/(\d{4})/week-(\d{1,2})(?:-(\d{1,2}))?/)"')
 ISSUE_TITLE = re.compile(r'<h1(?:\s[^>]*)?>(.*?)</h1>', re.S)
 PAST_ISSUES = re.compile(r'\n?<!-- generated:past-dispatches -->.*?<!-- /generated:past-dispatches -->\n?', re.S)
 
@@ -48,7 +48,7 @@ def published_dispatches():
         raise SystemExit('League HQ is missing its Dispatches heading')
     archive = hq[heading.end():].partition('</main>')[0]
     issues = {}
-    for href, year, week in ISSUE_LINK.findall(archive):
+    for href, year, week, amendment in ISSUE_LINK.findall(archive):
         page = ROOT / href.lstrip('/') / 'index.html'
         if not page.is_file():
             raise SystemExit(f'Dispatch archive link has no page: {href}')
@@ -56,8 +56,9 @@ def published_dispatches():
         if not title:
             raise SystemExit(f'Dispatch missing h1: {href}')
         headline = html.unescape(re.sub(r'<[^>]+>', '', title[1])).strip()
-        issues[(int(year), int(week))] = (href, headline)
-    return [(y, w, *issues[y, w]) for y, w in sorted(issues, reverse=True)]
+        issues[(int(year), int(week), int(amendment or 0))] = (href, headline)
+    return [(y, f"{w}.{a}" if a else str(w), *issues[y, w, a])
+            for y, w, a in sorted(issues, reverse=True)]
 
 def past_markup(issues):
     links = ''.join(
