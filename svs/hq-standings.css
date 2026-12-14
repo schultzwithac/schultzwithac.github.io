@@ -1,0 +1,12 @@
+/* Keep the owner associated with the score in the narrow HQ table. */
+@media (max-width: 680px) {
+  #standings table { border-collapse: separate; border-spacing: 0; }
+  #standings tr > :nth-child(2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 1px 0 0 var(--line);
+  }
+  #standings td:nth-child(2) { background: #171619; }
+  #standings tr:nth-child(even) td:nth-child(2) { background: #211b1e; }
+}

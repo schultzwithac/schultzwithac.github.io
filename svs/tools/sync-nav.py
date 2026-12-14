@@ -93,7 +93,22 @@ def markup(current, latest):
             + '<div class="svs-nav-links">' + link('Dispatch', latest) + ''.join(link(l, h) for l, h in DIRECT)
             + ''.join(group(l, h) for l, h in GROUPS) + '</div></nav>')
 
-def update(path, issues):
+SEASON_BROWSE = re.compile(r'\n?<!-- generated:season-browse -->.*?<!-- /generated:season-browse -->\n?', re.S)
+SEASON_PATH = re.compile(r'/svs/(20\d{2})/')
+
+def season_browse(year, archived):
+    i = archived.index(year)
+    links = ['<a href="/svs/records/#season-archives">All seasons</a>']
+    if i:
+        prev = archived[i-1]
+        links.insert(0, f'<a href="/svs/{prev}/" rel="prev" aria-label="Previous season, {prev}">← {prev}</a>')
+    if i+1 < len(archived):
+        nxt = archived[i+1]
+        links.append(f'<a href="/svs/{nxt}/" rel="next" aria-label="Next season, {nxt}">{nxt} →</a>')
+    return ('\n<!-- generated:season-browse -->\n<div class="actions season-browse" role="group" aria-label="Browse seasons">'
+            + ''.join(links) + '</div>\n<!-- /generated:season-browse -->\n')
+
+def update(path, issues, archived):
     raw = path.read_text()
     current = '/' + path.relative_to(ROOT).as_posix().removesuffix('index.html')
     script = f'<script src="/svs/league-nav.js?v={ASSET_VERSION}" defer></script>'
@@ -112,6 +127,13 @@ def update(path, issues):
         nxt, n = DISPATCH.subn('<h2 id="dispatches">Dispatches</h2>', nxt, count=1)
         if n != 1:
             raise SystemExit('League HQ is missing its Dispatches heading')
+    nxt = SEASON_BROWSE.sub('', nxt)
+    m = SEASON_PATH.fullmatch(current)
+    if m and int(m[1]) in archived:
+        hero = re.search(r'<section class="hero">.*?</section>', nxt, re.S)
+        if not hero:
+            raise SystemExit(f'{path}: missing archive intro')
+        nxt = nxt[:hero.end()] + season_browse(int(m[1]), archived) + nxt[hero.end():]
     nxt = PAST_ISSUES.sub('', nxt)
     if current == latest and len(issues) > 1:
         nxt = nxt.replace('</main>', past_markup(issues[1:]) + '</main>', 1)
@@ -123,9 +145,11 @@ def run():
     args = p.parse_args()
     pages = sorted(SVS.rglob('*.html'))
     issues = published_dispatches()
+    archived = sorted(int(p.name) for p in SVS.iterdir()
+                      if p.name.isdigit() and len(p.name) == 4 and (p / 'index.html').is_file())
     stale = []
     for path in pages:
-        raw, nxt = update(path, issues)
+        raw, nxt = update(path, issues, archived)
         if raw != nxt:
             stale.append(path.relative_to(ROOT).as_posix())
             if not args.check:

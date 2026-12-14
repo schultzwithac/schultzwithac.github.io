@@ -24,7 +24,30 @@ const wrongOpponents=year=>{
   const latest=rows.filter(r=>r[0]===rows[0][0]).map(([,loser,x,winner,y])=>esc(loser)+' ('+fmt(x)+') lost to '+esc(winner)+' ('+fmt(y)+')').join('; ');
   return intro+'<p><strong>Week '+rows[0][0]+':</strong> '+latest+'.</p><details><summary>See the weekly receipts</summary>'+table(["Week","Highest score in a loss","Winning opponent"],rows.map(([week,loser,x,winner,y])=>[week,loser+" · "+fmt(x),winner+" · "+fmt(y)]))+'</details></section>';
 };
-const render=()=>{const y=Number($("weekly-year").value),s=weekly.filter(w=>w.year===y),counts=stats.map(t=>[t.name,get(t.name,y)?.highs]).filter(r=>r[1]!==undefined).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));$("weekly-season").innerHTML=table(["Week","Owner","Points"],s.map(w=>[w.week,w.owners.join(" / "),fmt(w.points)]))+'<h3>Season tally</h3>'+table(["Owner","Weekly high scores"],counts)+wrongOpponents(y)};$("weekly-year").onchange=render;render()}
+const closestCall=year=>{
+  const season=seasons.find(s=>s.year===year), weeks=new Map();
+  for(const g of season.games){
+    if(g.phase!=="regular")continue;
+    if(!weeks.has(g.week))weeks.set(g.week,[]);
+    weeks.get(g.week).push([g.a,g.x],[g.b,g.y]);
+  }
+  const candidates=[];
+  for(const [week,entries] of weeks){
+    if(entries.length<2||entries.length!==season.owners.length||new Set(entries.map(([n])=>n)).size!==season.owners.length||entries.some(([n,x])=>!season.owners.includes(n)||!Number.isInteger(x)))continue;
+    entries.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+    const gap=entries[0][1]-entries[1][1];
+    if(gap<100)candidates.push({week,gap,entries});
+  }
+  if(!candidates.length)return "";
+  const best=Math.min(...candidates.map(r=>r.gap));
+  const namesAt=(entries,score)=>entries.filter(([,x])=>x===score).map(([n])=>esc(n)).join(" / ");
+  const lines=candidates.filter(r=>r.gap===best).sort((a,b)=>a.week-b.week).map(({week,gap,entries})=>{
+    const high=entries[0][1],second=entries[1][1];
+    return "Week "+week+": "+namesAt(entries,high)+" "+fmt(high)+(gap===0?" (tied for the weekly high score)":" over "+namesAt(entries,second)+" "+fmt(second)+" by "+fmt(gap));
+  });
+  return '<p class="closest-call"><strong>Closest call'+(lines.length===1?"":"s")+'</strong> · '+lines.join("; ")+'.</p>';
+};
+const render=()=>{const y=Number($("weekly-year").value),s=weekly.filter(w=>w.year===y),counts=stats.map(t=>[t.name,get(t.name,y)?.highs]).filter(r=>r[1]!==undefined).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));$("weekly-season").innerHTML=table(["Week","Owner","Points"],s.map(w=>[w.week,w.owners.join(" / "),fmt(w.points)]))+closestCall(y)+'<h3>Season tally</h3>'+table(["Owner","Weekly high scores"],counts)+wrongOpponents(y)};$("weekly-year").onchange=render;render()}
 if($("career-stats")){const high=regular.flatMap(g=>[[g.year,g.week,g.a,g.x],[g.year,g.week,g.b,g.y]]).sort((a,b)=>b[3]-a[3])[0],blow=[...regular].sort((a,b)=>Math.abs(b.x-b.y)-Math.abs(a.x-a.y))[0],closest=[...regular].filter(g=>g.x!==g.y).sort((a,b)=>Math.abs(a.x-a.y)-Math.abs(b.x-b.y))[0];const matchup=g=>g.a+" / "+g.b+" · "+g.year+" W"+g.week;
 const tieVerdict=g=>{
   if(g.phase==="regular")return "Recorded as a tie.";
