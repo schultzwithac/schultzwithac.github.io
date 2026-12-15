@@ -12,7 +12,7 @@
   const historicalPong = [[2025, ['Chubb', 'Dano']]];
   // Earlier public snapshots can preserve a name that changed within a season.
   // 2026: /svs/2026/week-13/snapshot.js.
-  const pastTeamNames = [[2026, 'Ludwig', 'Fear Boners']];
+  const pastTeamNames = [[2026, 'Ludwig', 'Fear Boners'], [2026, 'Ludwig', 'LEAVE MY BADELL SIDE']];
   function collectTeamNames(seasons, source) {
     const byOwner = new Map();
     const addLabel = (owner, label, year) => {
@@ -76,6 +76,10 @@
     for (const r of inscriptions.entries) {
       const name = seatNames[r.inscribedName];
       if (name && owners.has(name)) owners.get(name).seats.push(r.season);
+    }
+    for (const {season, owner} of source.SVS?.seatAwards ?? []) {
+      const p = owners.get(owner);
+      if (p && !p.seats.includes(season)) p.seats.push(season);
     }
     for (const [y, people] of [...historicalPong, [pong.year, pong.champions]]) {
       for (const name of people) if (owners.has(name)) owners.get(name).pongTitles.push(y);
