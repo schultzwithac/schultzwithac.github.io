@@ -1,0 +1,42 @@
+.pong-main {max-width: 850px; margin-inline:auto}
+.pong-hero {margin-bottom:1rem}
+.pong-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#pong-stage {background:#151320;color:#f9eedb;border:1px solid #725534;border-radius:16px;overflow:hidden;box-shadow:0 12px 45px #0a08137a}
+.pong-ledger {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#20182b;border-bottom:1px solid #705837;text-align:center}
+.pong-ledger div {padding:.55rem .1rem;display:grid;gap:.13rem;place-items:center}
+.pong-ledger div+div {border-left:1px solid #705837}
+.pong-ledger small {font:700 .7rem/1.15 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#ead2a5}
+.pong-ledger strong {font:800 clamp(1.15rem, 4.5vw,1.85rem)/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#pong-stage .pong-quick {margin:.5rem .7rem;text-align:center;color:#e7d6c1;font-size:.88rem;line-height:1.35}
+.pong-arena {position:relative;background:#100d20}
+#pong-table {display:block;width:100%;height:auto;max-height:430px;touch-action:pan-y;cursor:crosshair}
+.pong-cup {transition:opacity .23s}
+.pong-cup.sunk {opacity:0}
+.pong-cup.final-cup {filter:drop-shadow(0 0 7px #ffd284)}
+.pong-spot {opacity:0}
+.main-event .pong-spot {opacity:.19;animation:pong-light .65s ease-out}
+@keyframes pong-light {from{opacity:0} 48%{opacity:.31} to{opacity:.19}}
+#pong-call {display:none;position:absolute;top:.2rem;left:50%;transform:translateX(-50%);pointer-events:none;max-width:98%;width:max-content;margin:0;border:1px solid #f2c477;border-radius:4px;background:#21142ef5;color:#ffe2a9;padding:.22em .65em;font:900 clamp(.66rem,2.6vw,1.05rem)/1.3 system-ui,sans-serif;letter-spacing:.06em;text-align:center}
+.main-event #pong-call,.cleared #pong-call {display:block;animation:pong-entrance .52s cubic-bezier(.25,.9,.2,1.2)}
+@keyframes pong-entrance {from{transform:translate(-50%,-90%) scale(.55);opacity:0} to{transform:translate(-50%,0) scale(1);opacity:1}}
+.pong-controls {padding:.55rem clamp(.75rem,3.3vw,1.35rem) .65rem}
+.pong-aim-row {display:flex;gap:.55rem;align-items:center;font:700 .87rem system-ui,sans-serif}
+#pong-aim {flex:1;min-width:0;accent-color:#f2c477;min-height:26px;margin:0}
+.pong-meter-label {display:flex;gap:.35rem;justify-content:space-between;align-items:baseline;margin:.2rem 0;color:#ffe0a8;font:700 .85rem system-ui,sans-serif}
+.pong-meter-label span {font-size:.73rem;font-weight:500;color:#e7d6c1;text-align:right}
+.pong-meter {position:relative;height:14px;background:#35283e;border:1px solid #867096;border-radius:6px;overflow:hidden}
+#pong-power-fill {background:linear-gradient(90deg,#6656ae,#ac61bc 60%,#ef9166);height:100%;width:0}
+.pong-meter i {position:absolute;top:0;bottom:0;left:calc(var(--at) - 6%);width:12%;border-inline:1px solid #f3d07e;background:#f3d07e44}
+.pong-meter-rows {position:relative;height:1.2rem;color:#f3d7a5;font:700 .67rem system-ui,sans-serif}
+.pong-meter-rows span {position:absolute;top:.18rem;left:var(--at);transform:translateX(-50%)}
+.pong-buttons {display:flex;gap:.55rem}
+.pong-buttons button {min-height:48px;padding:.38rem .75rem;border-radius:7px;font:800 .92rem system-ui,sans-serif;cursor:pointer}
+#pong-shoot {flex:1;background:#f2c477;color:#27152d;border:1px solid #ffe0a4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pong-shoot[aria-disabled=true] {cursor:default;background:#dfc9a5;color:#30283a}
+#pong-stage[data-phase=charging] #pong-shoot {background:#ffdf9c}
+#pong-reset {background:#2f2440;color:#f9eedb;border:1px solid #826f96}
+.pong-buttons button:focus-visible,#pong-aim:focus-visible {outline:2px solid white;outline-offset:3px}
+#pong-status {margin:.55rem 0 0;min-height:2.65em;color:#f9eedb;font:500 .84rem/1.35 system-ui,sans-serif}
+.pong-rules {margin-top:1.5rem}
+@media (min-width: 780px) {.pong-controls {max-width:610px;margin-inline:auto}}
+@media (prefers-reduced-motion: reduce) {.pong-cup,.main-event .pong-spot,.main-event #pong-call,.cleared #pong-call {animation:none;transition:none}}

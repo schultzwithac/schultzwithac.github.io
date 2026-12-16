@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Six cups. Fewest shots wins. Play the SvS Thunderdome arcade game.">
+<meta property="og:title" content="Thunderdome Pong | SvS">
+<meta property="og:description" content="Six cups. Fewest shots wins. The final cup makes an entrance.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://schultzwithac.com/svs/thunderdome/pong/">
+<link rel="canonical" href="https://schultzwithac.com/svs/thunderdome/pong/">
+<title>Thunderdome Pong | Schloss von Schultz</title>
+<link rel="stylesheet" href="/svs/style-crest2.css?v=jumps1">
+<link rel="stylesheet" href="./pong.css?v=1">
+<script src="/svs/league-nav.js?v=jumps1" defer></script>
+<script src="./pong.js?v=1" defer></script>
+</head><body>
+<header><nav class="svs-nav" aria-label="League navigation"><a class="brand" href="/svs/" aria-label="SvS League HQ"><img src="/svs/brand-crest.svg?v=2" width="124" height="48" alt="SvS · EST. 2012"></a><div class="svs-nav-links"><a href="/svs/2026/week-15/">Dispatch</a><a href="/svs/#standings">Standings</a><a href="/svs/owners/">Owners</a><a href="/svs/records/">Record Book</a><details><summary>Competition</summary><div class="svs-nav-panel"><a href="/svs/playoff-machine/">Playoff Machine</a><a href="/svs/champions/">Champions</a><a href="/svs/weekly-high-scores/">Weekly High Scores</a><a href="/svs/rivalries/">Rivalry Central</a><a href="/svs/records/#season-archives">Season Archives</a><a href="/svs/alternate/">Alternate Universe</a><a href="/svs/settings/">League Rules</a></div></details><details><summary>Traditions</summary><div class="svs-nav-panel"><a href="/svs/draftravaganza/">Draftravaganza</a><a href="/svs/thunderdome/">Thunderdome</a><a href="/svs/seat-of-shame/">Seat of Shame</a><a href="/svs/lore/">League Lore</a></div></details></div></nav></header>
+<main class="pong-main">
+<section class="hero pong-hero">
+<p class="eyebrow">SvS Arcade · Draftravaganza after dark</p>
+<h1>Thunderdome Pong</h1>
+<p class="lede">Six cups. Fewest shots wins. The last cup gets an entrance.</p>
+</section>
+<section id="play" aria-labelledby="play-heading">
+<h2 id="play-heading" class="pong-sr">Play</h2>
+<div id="pong-stage" data-phase="ready">
+<div class="pong-ledger">
+<div><small>Cups left</small><strong id="pong-cups-left">6</strong></div>
+<div><small>Shots</small><strong id="pong-attempts">0</strong></div>
+<div><small>Personal best</small><strong id="pong-best">–</strong><span class="pong-sr" id="pong-record-unit">No clear yet</span></div>
+</div>
+<p class="pong-quick">Aim at a cup. Hold the shoot button and release in its row’s gold zone.</p>
+<div class="pong-arena">
+<svg id="pong-table" viewBox="0 0 640 445" aria-hidden="true">
+<defs>
+<radialGradient id="arena-bg"><stop stop-color="#382959"/><stop offset="1" stop-color="#100d20"/></radialGradient>
+<linearGradient id="table-top" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#2c2d4b"/><stop offset="1" stop-color="#151b30"/></linearGradient>
+<linearGradient id="cup-side"><stop stop-color="#a92138"/><stop offset=".46" stop-color="#e25157"/><stop offset="1" stop-color="#8f1a37"/></linearGradient>
+<pattern id="crowd" width="37" height="17" patternUnits="userSpaceOnUse"><circle cx="4" cy="6" r="1.4" fill="#a58ab5"/><circle cx="15" cy="12" r="1.4" fill="#8a7da8"/><circle cx="27" cy="5" r="1.2" fill="#cfab8e"/></pattern>
+</defs>
+<rect width="640" height="445" fill="url(#arena-bg)"/>
+<path d="M0 10H640V285H0Z" fill="url(#crowd)" opacity=".32"/>
+<path d="M39 448L163 81H477L601 448Z" fill="url(#table-top)" stroke="#b48950" stroke-width="3"/>
+<path d="M70 448L177 93H463L570 448 M320 97V438" fill="none" stroke="#c29e6b" opacity=".26"/>
+<g fill="none" stroke="#c29e6b" opacity=".3" stroke-dasharray="5 7"><path d="M155 123H485 M126 191H514 M105 259H535"/></g>
+<g fill="#e8c891" font-family="system-ui, sans-serif" font-weight="700" font-size="12" letter-spacing="2"><text x="168" y="119">BACK</text><text x="146" y="187">MID</text><text x="122" y="255">FRONT</text></g>
+<g opacity=".28" fill="none" stroke="#e8c891" stroke-width="2"><path d="M320 322l46 20-9 27-37 19-37-19-9-27z"/><path d="M306 356l4-10 6 5 4-9 4 9 6-5 4 10v7h-28z"/></g>
+<path class="pong-spot" d="M55 0h28l331 415H162z" fill="#e2beff"/>
+<path class="pong-spot" d="M557 0h28L478 415H226z" fill="#ffe08b"/>
+<path id="pong-aim-guide" d="" stroke="#ffe398" opacity=".52" stroke-dasharray="6 7" stroke-width="2" fill="none"/>
+<g class="pong-cup" id="pong-cup-0" transform="translate(242 123) scale(0.88)"><ellipse cy="30" rx="27" ry="8" fill="#06050c" opacity=".58"/><path d="M-25 0 L-17 29 Q0 37 17 29 L25 0 Z" fill="url(#cup-side)" stroke="#f5a9a2" stroke-width="1.3"/><path d="M-20 9 Q0 19 20 9 M-18 17 Q0 26 18 17" fill="none" stroke="#ffa79f" opacity=".44"/><ellipse rx="25" ry="13" fill="#300b19" stroke="#ffc1ae" stroke-width="3"/><ellipse cy="3" rx="17" ry="6.5" fill="#7b201d"/><path d="M-16 3 Q-10 -1 -4 1" stroke="#ffb05e" stroke-width="1.4" fill="none"/></g>
+<g class="pong-cup" id="pong-cup-1" transform="translate(320 123) scale(0.88)"><ellipse cy="30" rx="27" ry="8" fill="#06050c" opacity=".58"/><path d="M-25 0 L-17 29 Q0 37 17 29 L25 0 Z" fill="url(#cup-side)" stroke="#f5a9a2" stroke-width="1.3"/><path d="M-20 9 Q0 19 20 9 M-18 17 Q0 26 18 17" fill="none" stroke="#ffa79f" opacity=".44"/><ellipse rx="25" ry="13" fill="#300b19" stroke="#ffc1ae" stroke-width="3"/><ellipse cy="3" rx="17" ry="6.5" fill="#7b201d"/><path d="M-16 3 Q-10 -1 -4 1" stroke="#ffb05e" stroke-width="1.4" fill="none"/></g>
+<g class="pong-cup" id="pong-cup-2" transform="translate(398 123) scale(0.88)"><ellipse cy="30" rx="27" ry="8" fill="#06050c" opacity=".58"/><path d="M-25 0 L-17 29 Q0 37 17 29 L25 0 Z" fill="url(#cup-side)" stroke="#f5a9a2" stroke-width="1.3"/><path d="M-20 9 Q0 19 20 9 M-18 17 Q0 26 18 17" fill="none" stroke="#ffa79f" opacity=".44"/><ellipse rx="25" ry="13" fill="#300b19" stroke="#ffc1ae" stroke-width="3"/><ellipse cy="3" rx="17" ry="6.5" fill="#7b201d"/><path d="M-16 3 Q-10 -1 -4 1" stroke="#ffb05e" stroke-width="1.4" fill="none"/></g>
+<g class="pong-cup" id="pong-cup-3" transform="translate(280 191) scale(0.96)"><ellipse cy="30" rx="27" ry="8" fill="#06050c" opacity=".58"/><path d="M-25 0 L-17 29 Q0 37 17 29 L25 0 Z" fill="url(#cup-side)" stroke="#f5a9a2" stroke-width="1.3"/><path d="M-20 9 Q0 19 20 9 M-18 17 Q0 26 18 17" fill="none" stroke="#ffa79f" opacity=".44"/><ellipse rx="25" ry="13" fill="#300b19" stroke="#ffc1ae" stroke-width="3"/><ellipse cy="3" rx="17" ry="6.5" fill="#7b201d"/><path d="M-16 3 Q-10 -1 -4 1" stroke="#ffb05e" stroke-width="1.4" fill="none"/></g>
+<g class="pong-cup" id="pong-cup-4" transform="translate(360 191) scale(0.96)"><ellipse cy="30" rx="27" ry="8" fill="#06050c" opacity=".58"/><path d="M-25 0 L-17 29 Q0 37 17 29 L25 0 Z" fill="url(#cup-side)" stroke="#f5a9a2" stroke-width="1.3"/><path d="M-20 9 Q0 19 20 9 M-18 17 Q0 26 18 17" fill="none" stroke="#ffa79f" opacity=".44"/><ellipse rx="25" ry="13" fill="#300b19" stroke="#ffc1ae" stroke-width="3"/><ellipse cy="3" rx="17" ry="6.5" fill="#7b201d"/><path d="M-16 3 Q-10 -1 -4 1" stroke="#ffb05e" stroke-width="1.4" fill="none"/></g>
+<g class="pong-cup" id="pong-cup-5" transform="translate(320 259) scale(1.05)"><ellipse cy="30" rx="27" ry="8" fill="#06050c" opacity=".58"/><path d="M-25 0 L-17 29 Q0 37 17 29 L25 0 Z" fill="url(#cup-side)" stroke="#f5a9a2" stroke-width="1.3"/><path d="M-20 9 Q0 19 20 9 M-18 17 Q0 26 18 17" fill="none" stroke="#ffa79f" opacity=".44"/><ellipse rx="25" ry="13" fill="#300b19" stroke="#ffc1ae" stroke-width="3"/><ellipse cy="3" rx="17" ry="6.5" fill="#7b201d"/><path d="M-16 3 Q-10 -1 -4 1" stroke="#ffb05e" stroke-width="1.4" fill="none"/></g>
+<line id="pong-aim-mark" x1="310" x2="330" y1="405" y2="405" stroke="#ffedb9" stroke-linecap="round" stroke-width="4"/>
+<g id="pong-ball"><circle cy="3" r="11" fill="#090914" opacity=".53"/><circle r="9.5" fill="#fff6d8" stroke="#e6ac56" stroke-width="1.6"/><path d="M-2-5l-3 3" stroke="white" stroke-width="2" stroke-linecap="round"/></g>
+</svg>
+<p id="pong-call" aria-hidden="true"></p>
+</div>
+<div class="pong-controls">
+<div class="pong-aim-row"><label for="pong-aim">Aim</label><input id="pong-aim" type="range" min="177" max="463" value="320" step="1"></div>
+<div class="pong-meter-label">Power <span>Release in the zone for that row</span></div>
+<div class="pong-meter" aria-hidden="true"><div id="pong-power-fill"></div><i style="--at:40%"></i><i style="--at:55%"></i><i style="--at:70%"></i></div>
+<div class="pong-meter-rows" aria-hidden="true"><span style="--at:40%">Front</span><span style="--at:55%">Mid</span><span style="--at:70%">Back</span></div>
+<div class="pong-buttons"><button type="button" id="pong-shoot">Hold to shoot</button><button type="button" id="pong-reset">Reset rack</button></div>
+<p id="pong-status" role="status">The rack is set.</p>
+</div>
+</div>
+<noscript><p>Enable JavaScript to play Thunderdome Pong.</p></noscript>
+</section>
+<section id="rules" aria-labelledby="rules-heading" class="pong-rules">
+<h2 id="rules-heading">House rules</h2>
+<p>Tap or click a cup to aim, or use the aim slider. On a keyboard, focus the shoot button, aim with ← or →, then hold and release Space. Closer cups take less power. Every shot counts, even the ugly ones.</p>
+<p>Your best clear stays in this browser. It won’t affect draft order, no matter what you tell the commissioner.</p>
+<p><a href="/svs/thunderdome/">← Back to the real Thunderdome</a></p>
+</section>
+</main>
+</body></html>
