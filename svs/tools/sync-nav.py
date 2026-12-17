@@ -35,6 +35,14 @@ GROUPS = [
 NAV = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
 CSS = re.compile(r'(href="/svs/style-crest2\.css)(?:\?[^"]*)?(")')
 NAVJS = re.compile(r'<script src="/svs/league-nav\.js(?:\?[^"]*)?" defer></script>')
+ICONS = re.compile(r'<!-- generated:svs-icons -->.*?<!-- /generated:svs-icons -->', re.S)
+ICON_LINKS = (
+    '<!-- generated:svs-icons -->'
+    '<link rel="icon" href="/svs/favicon.png" type="image/png" sizes="32x32">'
+    '<link rel="icon" href="/svs/favicon.svg" type="image/svg+xml" sizes="any">'
+    '<link rel="apple-touch-icon" href="/svs/apple-touch-icon.png" sizes="180x180">'
+    '<!-- /generated:svs-icons -->'
+)
 DISPATCH = re.compile(r'<h2(?: id="dispatches")?>Dispatches</h2>')
 ISSUE_LINK = re.compile(r'href="(/svs/(\d{4})/week-(\d{1,2})(?:-(\d{1,2}))?/)"')
 ISSUE_TITLE = re.compile(r'<h1(?:\s[^>]*)?>(.*?)</h1>', re.S)
@@ -123,6 +131,10 @@ def update(path, issues, archived):
         nxt = NAVJS.sub(script, nxt, count=1)
     else:
         nxt = nxt.replace('</head>', script + '</head>', 1)
+    nxt = ICONS.sub('', nxt)
+    nxt, n = re.subn(r'</head>', ICON_LINKS + '</head>', nxt, count=1)
+    if n != 1:
+        raise SystemExit(f'{path}: missing head for the site icons')
     if current == '/svs/':
         nxt, n = DISPATCH.subn('<h2 id="dispatches">Dispatches</h2>', nxt, count=1)
         if n != 1:

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Schloss von Schultz</title>
+  <path d="M4 9 24 3l20 6v14c0 9-7 15.5-20 22C11 38.5 4 32 4 23Z" fill="#142334" stroke="#f3c875" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M11 34V17h3v3h3v-3h3v5h1v-9h2v3h2v-3h2v9h1v-5h3v3h3v-3h3v17h-9v-5a4 4 0 0 0-8 0v5Z" fill="#f3c875"/>
+</svg>
