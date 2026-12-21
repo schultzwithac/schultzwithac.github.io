@@ -1,0 +1,37 @@
+/* 2026 Christmas decorations. Loaded only during the seasonal window. */
+header.svs-holiday-header {
+  position: relative;
+  padding-top: 18px;
+  background: linear-gradient(180deg,#172d23 0%,#291b1d 65%,#171417);
+}
+header.svs-holiday-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background: url("/svs/holiday-garland.svg") repeat-x center top / 192px 24px;
+  pointer-events: none;
+}
+.home-banner.svs-holiday-home {
+  background: radial-gradient(ellipse at 50% 0,#28483a88,transparent 58%),
+    radial-gradient(ellipse at 92% 8%,#662a32a0,transparent 58%),
+    linear-gradient(145deg,#252721,#181619);
+}
+.svs-holiday-greeting {
+  color: #eaddbd;
+  font: italic 600 clamp(.95rem,2.5vw,1.22rem)/1.4 Georgia,serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  margin: 1.05rem 0 .45rem;
+}
+.svs-holiday-greeting::before,.svs-holiday-greeting::after {
+  content:"";
+  display:block;
+  flex:0 1 clamp(38px,11vw,80px);
+  height:30px;
+  background:url("/svs/holiday-sprig.svg") no-repeat center / contain;
+}
+.svs-holiday-greeting::after {transform:scaleX(-1)}
+@media(max-width:430px){.svs-holiday-greeting{gap:.35em}}

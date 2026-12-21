@@ -77,3 +77,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!direct[2]?.hidden) direct[0].scrollIntoView();
   }
 });
+
+/* A seasonal touch, with an Eastern-time expiry and no moving effects. */
+(() => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const number = type => Number(parts.find(part => part.type === type)?.value);
+  const date = number("year") * 10000 + number("month") * 100 + number("day");
+  if (date < 20261221 || date > 20270101) return;
+  const header = document.querySelector("header");
+  if (!header) return;
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = "/svs/holiday.css?v=1";
+  document.head.append(stylesheet);
+  header.classList.add("svs-holiday-header");
+  const hero = document.querySelector(".home-banner");
+  if (!hero) return;
+  hero.classList.add("svs-holiday-home");
+  const greeting = document.createElement("p");
+  greeting.className = "svs-holiday-greeting";
+  greeting.textContent = "Merry Christmas from the Schloss.";
+  (hero.querySelector(".motto") || hero.querySelector("h1")).after(greeting);
+})();
