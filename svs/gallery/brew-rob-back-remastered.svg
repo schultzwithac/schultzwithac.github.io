@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="rob-back-remastered.svg">
+<defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#714b20"/><stop offset=".28" stop-color="#f9d98c"/><stop offset=".54" stop-color="#b67e33"/><stop offset=".8" stop-color="#e4b966"/><stop offset="1" stop-color="#72471e"/></linearGradient><radialGradient id="paper"><stop stop-color="#fff6dc"/><stop offset="1" stop-color="#fff0cf"/></radialGradient></defs>
+<rect width="900" height="1200" rx="18" fill="#12263d"/>
+<rect x="14" y="14" width="872" height="1172" rx="12" fill="none" stroke="url(#foil)" stroke-width="9"/>
+<rect x="29" y="29" width="842" height="1142" rx="8" fill="none" stroke="#b67e33" stroke-width="2"/>
+<rect x="54" y="54" width="792" height="1092" rx="8" fill="url(#paper)" stroke="url(#foil)" stroke-width="4"/>
+<path d="M54 54H846V192H54Z" fill="#12263d"/>
+<path d="M54 192H846" stroke="url(#foil)" stroke-width="6"/>
+<text x="450" y="96" fill="#e4b966" font-family="Georgia, serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="1">SvS CHAMPIONS BREW</text>
+<path d="M180 114H720" stroke="#a97a36" stroke-width="1"/>
+<text x="450" y="148" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="42" font-weight="700" text-anchor="middle" letter-spacing="0">AMERICA’S CHAMP JUICE</text>
+<text x="450" y="178" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="3">THE BUEHLER ERA</text>
+<text x="450" y="268" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="28" font-weight="700" text-anchor="middle" letter-spacing="2">BREWED FOR THE LEGEND</text>
+<text x="450" y="309" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="28" font-weight="700" text-anchor="middle" letter-spacing="1">AND 4× SvS CHAMPION</text>
+<path d="M230 336H670" stroke="#9f2936" stroke-width="3"/>
+<text x="450" y="391" fill="#9f2936" font-family="Georgia, Times New Roman, serif" font-size="50" font-weight="700" text-anchor="middle" letter-spacing="0">ROB BUEHLER</text>
+<text x="450" y="435" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="0">“Hoooooooooe Train”</text>
+<path d="M230 463H670" stroke="#9f2936" stroke-width="3"/>
+<text x="450" y="540" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="33" font-weight="400" text-anchor="middle" letter-spacing="0">This brew is as American as apple pie,</text>
+<text x="450" y="589" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="33" font-weight="400" text-anchor="middle" letter-spacing="0">but probably not as American as our</text>
+<text x="450" y="638" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="33" font-weight="400" text-anchor="middle" letter-spacing="0">champ. I don't know… try tasting</text>
+<text x="450" y="687" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="33" font-weight="400" text-anchor="middle" letter-spacing="0">both… I dare ya.</text>
+<text x="450" y="802" fill="#9f2936" font-family="Georgia, Times New Roman, serif" font-size="36" font-weight="700" text-anchor="middle" letter-spacing="0">THE BUEHLER ERA:</text>
+<text x="450" y="855" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="34" font-weight="400" text-anchor="middle" letter-spacing="0">It's not just a fact.</text>
+<text x="450" y="899" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="34" font-weight="700" text-anchor="middle" letter-spacing="0">It's a warning.</text>
+<path d="M170 939H730" stroke="#a97a36" stroke-width="3"/>
+<rect x="105" y="962" width="150" height="70" rx="8" fill="#12263d" stroke="url(#foil)" stroke-width="4"/>
+<text x="180" y="1008" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="31" font-weight="700" text-anchor="middle" letter-spacing="0">2016</text>
+<rect x="285" y="962" width="150" height="70" rx="8" fill="#12263d" stroke="url(#foil)" stroke-width="4"/>
+<text x="360" y="1008" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="31" font-weight="700" text-anchor="middle" letter-spacing="0">2018</text>
+<rect x="465" y="962" width="150" height="70" rx="8" fill="#12263d" stroke="url(#foil)" stroke-width="4"/>
+<text x="540" y="1008" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="31" font-weight="700" text-anchor="middle" letter-spacing="0">2022</text>
+<rect x="645" y="962" width="150" height="70" rx="8" fill="#12263d" stroke="url(#foil)" stroke-width="4"/>
+<text x="720" y="1008" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="31" font-weight="700" text-anchor="middle" letter-spacing="0">2023</text>
+<text x="450" y="1104" fill="#12263d" font-family="Georgia, Times New Roman, serif" font-size="27" font-weight="700" text-anchor="middle" letter-spacing="3">SCHLOSS VON SCHULTZ</text>
+<path d="M74 76h42M74 76v26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+<path d="M826 76h-42M826 76v26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+<path d="M74 1124h42M74 1124v-26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+<path d="M826 1124h-42M826 1124v-26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+</svg>

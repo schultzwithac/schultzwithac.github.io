@@ -22,4 +22,27 @@ el.innerHTML='<p class="muted">Data: '+season+' · '+owners.length+' teams · '+
 const power=document.getElementById("alternate-power");if(power){const opponents=weeks.length*(owners.length-1);const ranked=stats.map(s=>({...s,allTies:weeks.reduce((t,w)=>t+w.scores.filter(x=>x===w.scores[s.i]).length-1,0)})).sort((a,b)=>(b.all+b.allTies/2)-(a.all+a.allTies/2)||tie(a,b));power.innerHTML=table(["Rank","Owner","All-play W–L–T","Win %","Expected wins","Actual wins","Schedule luck"],ranked.map((s,k)=>{const expected=(s.all+s.allTies/2)/(owners.length-1),luck=pct(s.h)-expected;return[k+1,esc(s.name),fmt([s.all,opponents-s.all-s.allTies,s.allTies]),((s.all+s.allTies/2)/opponents*100).toFixed(1)+"%",expected.toFixed(2),pct(s.h),'<span class="'+(luck>=0?'good':'bad')+'">'+(luck>=0?'+':'')+luck.toFixed(2)+'</span>']}))}
 const sel=document.getElementById("median-owner");sel.value=String(owners.includes("Ang")?owners.indexOf("Ang"):alt[0].i);
 function render(){const s=stats[+sel.value];document.getElementById("median-detail").innerHTML=table(["Week","Points","Opponent","Opponent points","League median","H2H","Median","Combined"],s.weekly.map(w=>{const r=record();r[w.a]++;r[w.b]++;return[w.week,formatPts(w.p),esc(w.opponent),formatPts(w.opponentPoints),formatPts(w.median),["W","L","T"][w.a],["W","L","T"][w.b],fmt(r)]}))}sel.onchange=render;render();
+// Replay completed postseason scores, never projections.
+const bracket=document.getElementById("median-playoff-bracket");
+if(bracket){
+  if(season!==2026||weeks.length!==d.regularWeeks||alt.length<6){bracket.textContent="The alternate bracket will be available when the regular season is complete.";}
+  else{
+    const seeded=alt.slice(0,6).map((s,i)=>({...s,seed:i+1}));
+    const scores=new Map();
+    const put=(w,name,p)=>{if(!Number.isInteger(w)||!owners.includes(name)||!Number.isInteger(p))return;const key=w+"|"+name;if(scores.has(key)&&scores.get(key)!==p)scores.set(key,null);else scores.set(key,p)};
+    for(const g of d.postseason?.games??[]){put(g.week,g.a,g.x);put(g.week,g.b,g.y)}
+    for(const b of d.postseason?.byeScores??[]){put(b.week,b.owner,b.points)}
+    const points=(w,s)=>s?scores.get(w+"|"+s.name):undefined;
+    const tiebreak=(a,b)=>{const games=weeks.filter(w=>w.opponents[a.i]===b.i);const wins=games.reduce((n,w)=>n+(w.scores[a.i]>w.scores[b.i]?1:w.scores[a.i]===w.scores[b.i]?.5:0),0);return wins>games.length/2?a:wins<games.length/2?b:a.seed<b.seed?a:b};
+    const play=(w,a,b)=>{const x=points(w,a),y=points(w,b);if(!a||!b||!Number.isInteger(x)||!Number.isInteger(y))return{a,b,x,y,winner:null};return{a,b,x,y,winner:x>y?a:x<y?b:tiebreak(a,b)}};
+    const q1=play(d.regularWeeks+1,seeded[3],seeded[4]),q2=play(d.regularWeeks+1,seeded[2],seeded[5]);
+    const s1=play(d.regularWeeks+2,seeded[0],q1.winner),s2=play(d.regularWeeks+2,seeded[1],q2.winner);
+    const final=play(d.regularWeeks+3,s1.winner,s2.winner);
+    const ownerLabel=s=>s?"No. "+s.seed+" "+esc(s.name):"TBD";
+    const label=(s,p)=>ownerLabel(s)+(Number.isInteger(p)?" · "+formatPts(p):"");
+    const card=(m,n)=>'<article class="card"><h4>'+n+'</h4><p>'+label(m.a,m.x)+'<br>'+label(m.b,m.y)+'</p><p>'+(m.winner?'<strong class="good">'+esc(m.winner.name)+' wins'+(m.x===m.y?' (tiebreak)':'')+'</strong>':'<span class="muted">Pending verified scores</span>')+'</p></article>';
+    const champion=final.winner?'<p><strong class="good">Hypothetical champion: '+esc(final.winner.name)+'</strong></p>':'';
+    bracket.innerHTML='<p><strong>First-round byes:</strong> '+ownerLabel(seeded[0])+' and '+ownerLabel(seeded[1])+'.</p><h3>Quarterfinals · Week 15</h3><div class="grid">'+card(q1,"4 vs. 5")+card(q2,"3 vs. 6")+'</div><h3>Semifinals · Week 16</h3><div class="grid">'+card(s1,"1 vs. 4/5 winner")+card(s2,"2 vs. 3/6 winner")+'</div><h3>Championship · Week 17</h3><div class="grid">'+card(final,"Semifinal winners")+'</div>'+champion;
+  }
+}
 })();

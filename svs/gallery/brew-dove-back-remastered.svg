@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="dove-back-remastered.svg">
+<defs><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#714b20"/><stop offset=".28" stop-color="#f9d98c"/><stop offset=".54" stop-color="#b67e33"/><stop offset=".8" stop-color="#e4b966"/><stop offset="1" stop-color="#72471e"/></linearGradient><radialGradient id="paper"><stop stop-color="#fff6dc"/><stop offset="1" stop-color="#f4e0b7"/></radialGradient></defs>
+<rect width="900" height="1200" rx="18" fill="#102b24"/>
+<rect x="14" y="14" width="872" height="1172" rx="12" fill="none" stroke="url(#foil)" stroke-width="9"/>
+<rect x="29" y="29" width="842" height="1142" rx="8" fill="none" stroke="#b67e33" stroke-width="2"/>
+<rect x="54" y="54" width="792" height="1092" rx="8" fill="url(#paper)" stroke="url(#foil)" stroke-width="4"/>
+<path d="M54 54H846V192H54Z" fill="#102b24"/>
+<path d="M54 192H846" stroke="url(#foil)" stroke-width="6"/>
+<text x="450" y="96" fill="#e4b966" font-family="Georgia, serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="1">SvS CHAMPIONS BREW</text>
+<path d="M180 114H720" stroke="#a97a36" stroke-width="1"/>
+<text x="450" y="158" fill="#f8dd95" font-family="Georgia, Times New Roman, serif" font-size="40" font-weight="700" text-anchor="middle" letter-spacing="0">YEAR OF THE WAR DOVE</text>
+<text x="450" y="229" fill="#102b24" font-family="Georgia, Times New Roman, serif" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="1">2024 SvS Champion</text>
+<text x="108" y="285" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">For seasons, the league was a familiar wilderness.</text>
+<text x="108" y="320" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">The old guard traded blows, comfortable in their</text>
+<text x="108" y="355" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">reign, blind to the shadow moving through the</text>
+<text x="108" y="390" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">trees. They saw him as a man of peace, a harmless</text>
+<text x="108" y="425" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">competitor content to build in the quiet margins.</text>
+<text x="108" y="460" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">They underestimated the Dove.</text>
+<text x="108" y="513" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">But they pushed him. A bad-faith trade offer here,</text>
+<text x="108" y="548" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">a draft-day taunt there. They drew first blood. And</text>
+<text x="108" y="583" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">in the deep woods of the waiver wire, he became</text>
+<text x="108" y="618" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">something else entirely. This championship was</text>
+<text x="108" y="653" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">not drafted in the first round; it was distilled from</text>
+<text x="108" y="688" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">late-night research and Sunday morning grit. It</text>
+<text x="108" y="723" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">carries bold notes of shrewd pickups, an</text>
+<text x="108" y="758" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">aggressive body, and a long, bitter finish for the</text>
+<text x="108" y="793" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">eleven who stood against him.</text>
+<text x="108" y="846" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">A new season dawns. The name etched on the</text>
+<text x="108" y="881" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">trophy is not a hawk or a tyrant, but a Dove. The</text>
+<text x="108" y="916" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">War Dove reigns. Tread carefully, for the quiet man</text>
+<text x="108" y="951" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">is no longer looking for a ride into town—he's</text>
+<text x="108" y="986" fill="#2a2016" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" text-anchor="start" letter-spacing="0">hunting for a way back in.</text>
+<path d="M230 1080H670" stroke="#a97a36" stroke-width="2"/>
+<text x="450" y="1122" fill="#102b24" font-family="Georgia, Times New Roman, serif" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="2">SCHLOSS VON SCHULTZ</text>
+<path d="M74 76h42M74 76v26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+<path d="M826 76h-42M826 76v26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+<path d="M74 1124h42M74 1124v-26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+<path d="M826 1124h-42M826 1124v-26" stroke="#bc914e" stroke-width="2.5" fill="none"/>
+</svg>
