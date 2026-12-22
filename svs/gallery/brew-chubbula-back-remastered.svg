@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Otrava Regelui, Chubbula's first championship reimagined back label">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6f451e"/><stop offset=".3" stop-color="#f2cb78"/><stop offset=".55" stop-color="#a76b28"/><stop offset=".8" stop-color="#f1c778"/><stop offset="1" stop-color="#654016"/></linearGradient><radialGradient id="paper"><stop stop-color="#fff1d0"/><stop offset="1" stop-color="#e4bd83"/></radialGradient><radialGradient id="red"><stop stop-color="#612228"/><stop offset="1" stop-color="#280e14"/></radialGradient></defs>
+<rect width="900" height="1200" rx="14" fill="url(#red)"/>
+<rect x="14" y="14" width="872" height="1172" rx="10" fill="none" stroke="url(#gold)" stroke-width="11"/>
+<rect x="30" y="30" width="840" height="1140" rx="8" fill="none" stroke="#9b692d" stroke-width="2"/>
+<rect x="55" y="55" width="790" height="1090" rx="8" fill="url(#paper)" stroke="url(#gold)" stroke-width="4"/>
+<path d="M55 55H845V226H55Z" fill="#361318"/><path d="M55 226H845" stroke="url(#gold)" stroke-width="5"/>
+<g fill="#f1ca7b" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+<text x="450" y="103" font-size="23" font-weight="700" letter-spacing="3">SvS CHAMPIONS BREW</text>
+<path d="M220 120H680" stroke="#c1914e" stroke-width="2"/>
+<text x="450" y="172" font-size="51" font-weight="700">OTRAVA REGELUI</text>
+<text x="450" y="205" font-size="22" font-weight="700" letter-spacing="3">THE FIRST REIGN</text>
+</g>
+<g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" fill="#361318">
+<text x="450" y="293" font-size="25" letter-spacing="3" font-weight="700">IN HONOR OF</text>
+<text x="450" y="345" font-size="43" font-weight="700">JESSE “CHUBBULA” CHUBB</text>
+<path d="M204 372H696" stroke="#a15e34" stroke-width="3"/>
+<text x="450" y="453" font-size="34">In 2021, the belt found</text>
+<text x="450" y="497" font-size="34">a new sovereign.</text>
+<text x="450" y="568" font-size="32">The legend of Chubbula began,</text>
+<text x="450" y="610" font-size="32">and a champion’s brew</text>
+<text x="450" y="652" font-size="32">marked his first title.</text>
+<text x="450" y="722" font-size="32">The commissioner remembers</text>
+<text x="450" y="764" font-size="32">pomegranate, and swears</text>
+<text x="450" y="806" font-size="32">it was delicious.</text>
+<path d="M190 848H710" stroke="#a15e34" stroke-width="3"/>
+<text x="450" y="921" font-size="31" font-weight="700">LONG LIVE CHUBBULA.</text>
+<rect x="267" y="956" width="366" height="83" rx="11" fill="#361318" stroke="url(#gold)" stroke-width="5"/>
+<text x="450" y="1009" font-size="34" font-weight="700" fill="#f1ca7b">2021 SvS CHAMPION</text>
+<text x="450" y="1111" font-size="24" font-weight="700" letter-spacing="3">SCHLOSS VON SCHULTZ</text>
+</g>
+<g fill="none" stroke="#be8b42" stroke-width="2.5"><path d="M78 78h40M78 78v30M822 78h-40M822 78v30M78 1122h40M78 1122v-30M822 1122h-40M822 1122v-30"/></g>
+</svg>
