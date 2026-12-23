@@ -43,7 +43,4 @@
 .lineup-table tbody th small{display:block;color:var(--muted);font-size:.72rem;font-weight:400}
 .lineup-table tbody th a{color:var(--ink);text-decoration:underline;text-underline-offset:.15em}
 .lineup-table td{padding:0;box-shadow:inset -1px 0 #ffffff12}
-.lineup-season span{display:block;height:.82rem;background:var(--owner-color)}
-.lineup-season.stint-start span{border-radius:.22rem 0 0 .22rem;margin-left:.2rem}
-.lineup-season.stint-end span{border-radius:0 .22rem .22rem 0;margin-right:.2rem}
-.lineup-season.stint-start.stint-end span{border-radius:.22rem}
+.lineup-season .lineup-bar{display:block;width:100%;height:.82rem;forced-color-adjust:none}

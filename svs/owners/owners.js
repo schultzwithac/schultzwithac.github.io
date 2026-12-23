@@ -142,10 +142,20 @@
       const id = slug(p.name), color = extraColors.get(p.name) || lineupColors[id], yrs = new Set(p.years);
       const cells = years.map(y => {
         if (!yrs.has(y)) return '<td aria-label="Not on roster"></td>';
-        const style = (yrs.has(y - 1) ? '' : ' stint-start') + (yrs.has(y + 1) ? '' : ' stint-end');
-        return '<td class="lineup-season' + style + '" aria-label="On roster" title="' + safe(p.name) + ' · ' + y + '"><span></span></td>';
+        const start = !yrs.has(y - 1), end = !yrs.has(y + 1);
+        const style = (start ? ' stint-start' : '') + (end ? ' stint-end' : '');
+        const left = start ? 4 : 0, right = end ? 96 : 100;
+        const a = left + (start ? 5 : 0), b = right - (end ? 5 : 0);
+        const rightSide = end ? 'Q' + right + ' 0 ' + right + ' 5V9Q' + right + ' 14 ' + b + ' 14' : 'V14';
+        const leftSide = start ? 'Q' + left + ' 14 ' + left + ' 9V5Q' + left + ' 0 ' + a + ' 0' : 'V0';
+        const shape = 'M' + a + ' 0H' + b + rightSide + 'H' + a + leftSide + 'Z';
+        // Native SVG fill keeps these bars visible even when inline CSS variables
+        // or decorative CSS backgrounds are removed by browser display settings.
+        return '<td class="lineup-season' + style + '" aria-label="On roster" title="' + safe(p.name) + ' · ' + y + '">'
+          + '<svg class="lineup-bar" width="100%" height="14" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+          + '<path fill="' + safe(color) + '" d="' + shape + '"/></svg></td>';
       }).join('');
-      return '<tr style="--owner-color:' + color + '"><th scope="row"><a href="#' + id + '">' + safe(p.name) + '</a>'
+      return '<tr><th scope="row"><a href="#' + id + '">' + safe(p.name) + '</a>'
         + '<small>' + yearsText(p.years, p.active ? years.at(-1) : null) + '</small></th>' + cells + '</tr>';
     }).join('');
     return '<div class="table lineup-scroll" tabindex="0" role="region" aria-labelledby="owner-timeline" aria-describedby="owner-timeline-help">'
