@@ -1,0 +1,13 @@
+.rivalry-controls{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);gap:14px;margin-block:1rem}
+.rivalry-controls label,.rivalry-opponent label{display:grid;gap:.35rem;min-width:0;font-weight:650}
+.rivalry-controls select,.rivalry-opponent select{width:100%;min-height:44px;min-width:0;font-weight:400}
+.rivalry-opponent{max-width:24rem;margin-bottom:1rem}
+#rivalry-report table{width:100%}
+#rivalry-report td:nth-child(n+2),#rivalry-report th:nth-child(n+2){text-align:right}
+#rivalry-report td:first-child{padding-block:0}
+#rivalry-report a{display:inline-flex;gap:.35rem;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
+#rivalry-report a:focus-visible,#rivalry select:focus-visible,.rivalry-controls select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#matchup-history{scroll-margin-top:1rem}
+#rivalry-result h3{margin-top:1.2rem}
+@media(max-width:680px){.rivalry-controls{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){#rivalry-report th,#rivalry-report td{padding-inline:7px}}
