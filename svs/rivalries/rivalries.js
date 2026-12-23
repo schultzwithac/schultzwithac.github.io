@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const a = $("owner-a"), b = $("owner-b"), type = $("rivalry-type"), sort = $("rivalry-sort");
   const report = $("rivalry-report"), result = $("rivalry-result");
+  const detail = $("rivalry"), sortControl = $("rivalry-sort-control"), help = $("rivalry-report-help");
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
@@ -24,10 +25,10 @@
     a.value = people.includes("Ang") ? "Ang" : people[0];
     function populateOpponents(preferred) {
       const others = people.filter(name => name !== a.value);
-      b.innerHTML = others.map(option).join("");
-      b.value = others.includes(preferred) ? preferred : others[0];
+      b.innerHTML = '<option value="all">All opponents</option>' + others.map(option).join("");
+      b.value = others.includes(preferred) ? preferred : "all";
     }
-    populateOpponents("Chubb");
+    populateOpponents("all");
 
     const qualifies = g => type.value === "all" ||
       (type.value === "competitive" ? ["regular","title"].includes(g.phase) : type.value === g.phase);
@@ -62,8 +63,8 @@
       report.innerHTML = rows.length
         ? table(["Opponent","W–L–T","Win %"], rows.map(r => {
             const color = 2*r.w+r.t > r.n ? "good" : 2*r.w+r.t < r.n ? "bad" : "";
-            return '<tr><td><a href="#rivalry" data-opponent="' + esc(r.name) + '">' +
-              esc(r.name) + ' <span aria-hidden="true">›</span></a></td>' +
+            return '<tr><td><button type="button" data-opponent="' + esc(r.name) + '">' +
+              esc(r.name) + ' <span aria-hidden="true">›</span></button></td>' +
               cell(record(r)) + '<td class="' + color + '">' + pct(r) + '</td></tr>';
           }))
         : '<p class="note">No recorded matchups for this owner in the selected game type.</p>';
@@ -84,24 +85,33 @@
             fmt(g.p),fmt(g.q),winner].map(cell).join("") + '</tr>';
         })) : '<p>No recorded matchups for this selection.</p>');
     }
-    function renderBoth() { renderReport(); renderMatchup(); }
-    a.addEventListener("change", () => { populateOpponents(b.value); renderBoth(); });
-    b.addEventListener("change", renderMatchup);
-    type.addEventListener("change", renderBoth);
-    sort.addEventListener("change", renderReport);
+    function renderView() {
+      const all = b.value === "all";
+      report.hidden = !all;
+      detail.hidden = all;
+      sortControl.hidden = !all;
+      sort.disabled = !all;
+      help.hidden = !all;
+      if (all) renderReport();
+      else renderMatchup();
+    }
+    a.addEventListener("change", () => { populateOpponents(b.value); renderView(); });
+    b.addEventListener("change", renderView);
+    type.addEventListener("change", renderView);
+    sort.addEventListener("change", renderView);
     report.addEventListener("click", event => {
-      const link = event.target.closest("a[data-opponent]");
-      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      b.value = link.dataset.opponent;
-      renderMatchup();
+      const button = event.target.closest("button[data-opponent]");
+      if (!button) return;
+      b.value = button.dataset.opponent;
+      renderView();
       $("matchup-history").focus({preventScroll:true});
-      $("rivalry").scrollIntoView({block:"start"});
+      detail.scrollIntoView({block:"start"});
     });
     for (const control of [a,b,type,sort]) control.disabled = false;
-    renderBoth();
+    renderView();
   } catch (err) {
     console.error("Rivalry archive failed to load",err);
+    report.hidden = false; detail.hidden = true;
     report.innerHTML = '<p class="note">The rivalry archive could not load. Try refreshing the page.</p>';
     result.innerHTML = "";
   }
