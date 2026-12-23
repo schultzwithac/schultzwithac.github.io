@@ -202,10 +202,42 @@
   const input = document.getElementById('owner-search'), status = document.getElementById('owner-filter'), match = document.getElementById('owner-count'), coverage = document.getElementById('owner-coverage');
   function json(url) { return fetch(url).then(r => { if (!r.ok) throw Error(url); return r.json(); }); }
   const lineup = document.getElementById('owner-lineup');
+  let history;
+  const showFailure = error => {
+    match.textContent = 'The archive didn’t load. Try refreshing the page.';
+    console.error(error);
+  };
+  // The lineup needs only the season rosters, not the separate trophy or pong files.
+  // Keep the chart useful even if either of those requests fails.
+  try {
+    history = window.SVSHistory.build(window);
+    if (lineup) {
+      const owners = new Map();
+      const active = new Set(history.seasons.at(-1).owners);
+      for (const season of history.seasons) {
+        for (const name of season.owners) {
+          if (!owners.has(name)) owners.set(name, { name, active: active.has(name), seasons: [] });
+          owners.get(name).seasons.push({ year: season.year });
+        }
+      }
+      const years = history.seasons.map(s => s.year).filter(y => y >= 2013).sort((a, b) => a - b);
+      lineup.innerHTML = renderLineup([...owners.values()], years);
+    }
+  } catch (error) {
+    showFailure(error);
+    if (lineup) lineup.textContent = 'The lineup didn’t load. Try refreshing the page.';
+    return;
+  }
+  function jumpSection() {
+    // A deep link can be resolved before asynchronously loaded bios expand the page.
+    // Re-align the named section after the cards render.
+    const id = location.hash.slice(1);
+    if (['owner-directory', 'owner-scope', 'owner-timeline'].includes(id)) {
+      document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    }
+  }
   Promise.all([json('/svs/seat-of-shame/inscriptions.json'), json('/svs/thunderdome/2026.json')]).then(([inscriptions, pong]) => {
-    const history = window.SVSHistory.build(window);
     const d = build(history, inscriptions, pong, window);
-    if (lineup) lineup.innerHTML = renderLineup(d.owners, history.seasons.map(s => s.year).filter(y => y >= 2013).sort((a, b) => a - b));
     root.innerHTML = d.owners.map(p => render(p, d.year)).join('');
     coverage.textContent = 'Fantasy records cover 2013–' + d.year + ' (through Week ' + d.weeks + ' for ' + d.year + '). Founding badges mark the inaugural 2013 Yahoo roster. The 2012 ESPN title counts, but 2012 games and roster aren’t archived.';
     const cards = new Map([...root.children].map(x => [x.id, x]));
@@ -221,7 +253,7 @@
     };
     const jump = () => {
       const card = cards.get(location.hash.slice(1));
-      if (!card) return;
+      if (!card) { jumpSection(); return; }
       if (card.hidden) { input.value = ''; status.value = 'all'; filter(); }
       card.scrollIntoView({ block: 'start' });
     };
@@ -231,8 +263,7 @@
     window.addEventListener('hashchange', jump);
     filter(); jump();
   }).catch(error => {
-    match.textContent = 'The archive didn’t load. Try refreshing the page.';
-    if (lineup) lineup.textContent = 'The lineup didn’t load. Try refreshing the page.';
-    console.error(error);
+    showFailure(error);
+    jumpSection();
   });
 })();
